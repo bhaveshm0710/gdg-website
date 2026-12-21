@@ -1,6 +1,7 @@
 'use client'
 import Image from 'next/image'
 import React, { useState } from 'react'
+import { launchesIn, nextEvent } from '@/lib/events'
 
 // Reusable SpaceLoader Component
 interface SpaceLoaderProps {
@@ -8,29 +9,63 @@ interface SpaceLoaderProps {
 	duration?: number
 }
 
+// The warp video lasts 4.5 s. If a slow connection has not finished it by then,
+// the site opens anyway instead of leaving people stuck on a black screen.
+const WARP_TIMEOUT_MS = 7500
+
+const SpaceBackground = () => (
+	<video
+		src="/media/space-loop.mp4"
+		poster="/media/space-poster.jpg"
+		autoPlay
+		loop
+		muted
+		playsInline
+		aria-hidden="true"
+		className="w-full h-full object-cover"
+		style={{ imageRendering: 'pixelated' }}
+	/>
+)
+
 const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 	const [showVideo, setShowVideo] = useState(false)
+	const [videoPlaying, setVideoPlaying] = useState(false)
 	const [fadeOut, setFadeOut] = useState(false)
-	const [isMobile, setIsMobile] = useState(false)
+	// null until the browser has measured the screen
+	const [isMobile, setIsMobile] = useState<boolean | null>(null)
+	// The page is prerendered, so the date-based line waits for the browser's clock
+	const mission = isMobile === null ? undefined : nextEvent()
 	const progressRef = React.useRef<HTMLDivElement | null>(null)
+	const warpRef = React.useRef<HTMLVideoElement | null>(null)
+	const finishedRef = React.useRef(false)
+	const onCompleteRef = React.useRef(onComplete)
+
+	React.useEffect(() => {
+		onCompleteRef.current = onComplete
+	})
+
+	const handleVideoEnd = React.useCallback(() => {
+		if (finishedRef.current) return
+		finishedRef.current = true
+		setFadeOut(true)
+		setTimeout(() => onCompleteRef.current?.(), 1000) // Wait for fade out animation
+	}, [])
 
 	const handleMissionStart = () => {
 		setShowVideo(true)
+		// The video has been loading since the briefing appeared
+		warpRef.current?.play().catch(handleVideoEnd)
 	}
 
-	const handleVideoEnd = () => {
-		setFadeOut(true)
-		if (onComplete) {
-			setTimeout(onComplete, 1000) // Wait for fade out animation
-		}
-	}
+	React.useEffect(() => {
+		if (!showVideo) return
+		const timeout = setTimeout(handleVideoEnd, WARP_TIMEOUT_MS)
+		return () => clearTimeout(timeout)
+	}, [showVideo, handleVideoEnd])
 
 	// detect mobile screens
-	React.useEffect(() => {
-		const check = () =>
-			setIsMobile(
-				typeof window !== 'undefined' && window.innerWidth <= 768,
-			)
+	React.useLayoutEffect(() => {
+		const check = () => setIsMobile(window.innerWidth <= 768)
 		check()
 		window.addEventListener('resize', check)
 		return () => window.removeEventListener('resize', check)
@@ -53,37 +88,43 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 
 		const t = setTimeout(() => {
 			setFadeOut(true)
-			if (onComplete) setTimeout(onComplete, 300)
+			setTimeout(() => onCompleteRef.current?.(), 300)
 		}, duration)
 
 		return () => clearTimeout(t)
-	}, [isMobile, duration, onComplete])
+	}, [isMobile, duration])
 
 	return (
 		<div className="fixed inset-0 overflow-hidden bg-black">
+			<link
+				rel="preload"
+				as="image"
+				href="/media/spaceship.webp"
+				media="(min-width: 769px)"
+			/>
 			<div
 				className={`absolute inset-0 transition-opacity duration-700 ${
 					fadeOut ? 'opacity-0' : 'opacity-100'
 				}`}
 			>
+				{/* Space background - shows until the warp video plays */}
+				{!videoPlaying && (
+					<div className="absolute inset-0 z-0">
+						<SpaceBackground />
+					</div>
+				)}
+
 				{/* Mobile: simple progress bar with starry background */}
 				{isMobile ? (
 					<div className="absolute inset-0 z-0 flex items-center justify-center">
-						<Image
-							fill
-							src="/space.gif"
-							alt="Starry background"
-							className="w-full h-full object-cover"
-							style={{ imageRendering: 'pixelated' }}
-							loading="lazy"
-						/>
-
 						<div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
 							<div className="mobile-loader w-11/12 max-w-sm mx-auto text-center">
 								<div className="star-row mb-1">
 									<Image
 										src="/ship.png"
 										alt="Loading star"
+										width={500}
+										height={500}
 										className="w-50 h-70 mx-auto rotate-90"
 									/>
 								</div>
@@ -98,6 +139,13 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 								<div className="mt-3 text-xs text-white/70">
 									Loading…
 								</div>
+								{mission && (
+									<div className="font-cockpit mt-8 text-[9px] leading-loose text-[#a9c7a9]">
+										NEXT MISSION: {mission.title}
+										<br />
+										LAUNCHES {launchesIn(mission)}
+									</div>
+								)}
 							</div>
 						</div>
 
@@ -106,26 +154,21 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 				) : (
 					// Desktop / tablet: keep existing complex loader
 					<>
-						{/* Space GIF Background - Shows until video plays */}
-						{!showVideo && (
-							<div className="absolute inset-0 z-0">
-								<Image
-									fill
-									src="/space.gif"
-									alt="Space background"
-									className="w-full h-full object-cover"
-									style={{ imageRendering: 'pixelated' }}
-								/>
-							</div>
-						)}
-
-						{/* Video Player - Full Screen Behind Everything */}
-						{showVideo && (
-							<div className="absolute inset-0 z-0">
+						{/* Warp video - loads during the briefing, plays on LET'S GO */}
+						{isMobile === false && (
+							<div
+								className={`absolute inset-0 z-0 ${
+									videoPlaying ? '' : 'opacity-0'
+								}`}
+							>
 								<video
-									src="/space.mp4"
-									autoPlay
+									ref={warpRef}
+									src="/media/warp.mp4"
+									preload="auto"
+									playsInline
+									onPlaying={() => setVideoPlaying(true)}
 									onEnded={handleVideoEnd}
+									onError={() => showVideo && handleVideoEnd()}
 									className="w-full h-full object-cover"
 									style={{ imageRendering: 'pixelated' }}
 								/>
@@ -133,10 +176,10 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 						)}
 
 						{/* Cockpit PNG Overlay - Always visible */}
-						<div className="absolute inset-0 z-10 pointer-events-none">
+						<div className="absolute inset-0 z-10 pointer-events-none hidden min-[769px]:block">
 							<Image
 								fill
-								src="/spaceship.png"
+								src="/media/spaceship.webp"
 								alt="Cockpit"
 								className="w-full h-full object-cover scale-105"
 								style={{ imageRendering: 'pixelated' }}
@@ -147,7 +190,7 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 						<div className="absolute inset-0 z-15 pointer-events-none scanlines"></div>
 
 						{/* Content Layer */}
-						<div className="absolute inset-0 z-20 flex items-center justify-center">
+						<div className="absolute inset-0 z-20 hidden min-[769px]:flex items-center justify-center">
 							<div className="relative w-[800px] h-[450px] flex items-center justify-center translate-y-35">
 								{!showVideo ? (
 									/* Mission Briefing Terminal */
@@ -202,6 +245,17 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 												</p>
 											</div>
 
+											{mission && (
+												<div className="mb-3 text-[8px]">
+													<span className="text-[#a9c7a9]">
+														{'>'}
+													</span>{' '}
+													NEXT MISSION:{' '}
+													{mission.title.toUpperCase()},
+													LAUNCHES {launchesIn(mission)}
+												</div>
+											)}
+
 											<div className="mb-3 text-[8px]">
 												<span className="text-[#a9c7a9]">
 													{'>'}
@@ -221,6 +275,16 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 											>
 												[ LET&apos;S GO ]
 											</button>
+											{mission?.registrationLink && (
+												<a
+													href={mission.registrationLink}
+													target="_blank"
+													rel="noopener noreferrer"
+													className="terminal-text text-[#a9c7a9] text-[8px] bg-transparent border-2 border-[#a9c7a9] px-6 py-2 hover:bg-[#a9c7a9] hover:text-black transition-all duration-200 cursor-pointer uppercase tracking-wider"
+												>
+													[ REGISTER ]
+												</a>
+											)}
 										</div>
 									</div>
 								) : (
@@ -261,10 +325,8 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 			</div>
 
 			<style jsx>{`
-				@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
 				.terminal-text {
-					font-family: 'Press Start 2P', monospace;
+					font-family: var(--font-press-start), monospace;
 					text-shadow: 0 0 10px rgba(169, 199, 169, 0.8);
 					line-height: 1.8;
 				}

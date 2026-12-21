@@ -1,0 +1,17 @@
+{
+	"sample": true,
+	"event": "Hack-O-Verse 2027",
+	"start": "2027-02-06T10:00:00+05:30",
+	"end": "2027-02-07T10:00:00+05:30",
+	"announcements": [
+		{ "time": "18:00", "text": "First mentor check-in. Have your repo link ready." },
+		{ "time": "13:00", "text": "Lunch is served." },
+		{ "time": "10:00", "text": "Hacking has started." }
+	],
+	"leaderboard": [
+		{ "team": "Team Orbit", "score": 86 },
+		{ "team": "Null Pointers", "score": 81 },
+		{ "team": "Event Horizon", "score": 72 },
+		{ "team": "Stack Smashers", "score": 64 }
+	]
+}

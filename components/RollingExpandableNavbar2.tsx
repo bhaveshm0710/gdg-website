@@ -3,13 +3,18 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence, useAnimation } from 'framer-motion'
 import Image from 'next/image'
+import Link from 'next/link'
+
+const MotionLink = motion.create(Link)
 
 const navItems = [
 	{ label: 'Home', href: '#home' },
 	{ label: 'Our Mission', href: '#mission' },
 	{ label: 'Events', href: '#events' },
-	{ label: 'Achievements', href: '#achievements' },
 	{ label: 'Team', href: '#team' },
+	{ label: 'Achievements', href: '#achievements' },
+	{ label: 'Arcade', href: '/arcade' },
+	{ label: 'Join Us', href: '/join' },
 	{ label: 'Contact', href: '#contact' },
 ]
 
@@ -18,8 +23,8 @@ export default function ExpandableNavbar() {
 	const [isClosing, setIsClosing] = useState(false)
 	const [moveLogo, setMoveLogo] = useState(false)
 
-	const leftItems = navItems.slice(0, 3)
-	const rightItems = navItems.slice(3)
+	const leftItems = navItems.slice(0, 4)
+	const rightItems = navItems.slice(4)
 	const [hasClicked, setHasClicked] = useState(false)
 	const rotateTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 	const controls = useAnimation()
@@ -88,7 +93,6 @@ export default function ExpandableNavbar() {
 		const onKey = (e: KeyboardEvent) => {
 			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
 				e.preventDefault()
-				console.log('Moving logo')
 				setMoveLogo((prev) => !prev)
 			}
 		}
@@ -205,7 +209,7 @@ export default function ExpandableNavbar() {
 									className="flex items-center gap-2 pr-20 bg-black/60 backdrop-blur-md rounded-full px-6 py-3 border border-white/10 overflow-hidden"
 								>
 									{leftItems.map((item, index) => (
-										<motion.a
+										<MotionLink
 											key={item.label}
 											href={item.href}
 											initial={{ opacity: 0, x: -20 }}
@@ -227,7 +231,7 @@ export default function ExpandableNavbar() {
 											onClick={handleClose}
 										>
 											{item.label}
-										</motion.a>
+										</MotionLink>
 									))}
 								</motion.div>
 
@@ -247,7 +251,7 @@ export default function ExpandableNavbar() {
 									className="flex items-center gap-2 pl-20 bg-black/60 backdrop-blur-md rounded-full px-6 py-3 border border-white/10 overflow-hidden"
 								>
 									{rightItems.map((item, index) => (
-										<motion.a
+										<MotionLink
 											key={item.label}
 											href={item.href}
 											initial={{ opacity: 0, x: 20 }}
@@ -269,7 +273,7 @@ export default function ExpandableNavbar() {
 											onClick={handleClose}
 										>
 											{item.label}
-										</motion.a>
+										</MotionLink>
 									))}
 								</motion.div>
 							</motion.div>

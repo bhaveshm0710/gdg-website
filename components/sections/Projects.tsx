@@ -24,7 +24,7 @@ const projectsData: Project[] = [
 			'₹20K total prize pool',
 			'India Rank #1 in registrations & submissions',
 		],
-		visual: '/hov.png',
+		visual: '/achievements/hov.webp',
 	},
 	{
 		label: 'cloud-jams',
@@ -37,7 +37,7 @@ const projectsData: Project[] = [
 			'Hands-on cloud skill development',
 			'Google-certified learning paths',
 		],
-		visual: '/gc.png',
+		visual: '/achievements/gc.webp',
 	},
 	{
 		label: 'create-thon',
@@ -50,7 +50,7 @@ const projectsData: Project[] = [
 			'Creativity-driven problem statement',
 			'High student participation',
 		],
-		visual: '/create.png',
+		visual: '/achievements/create.webp',
 	},
 	{
 		label: 'tensor-fiesta',
@@ -63,14 +63,13 @@ const projectsData: Project[] = [
 			'Multiple problem tracks',
 			'Strong student engagement',
 		],
-		visual: '/tensorfiesta.jpg',
+		visual: '/achievements/tensorfiesta.webp',
 	},
 ]
 
 export function Projects() {
 	const containerRef = useRef<HTMLDivElement>(null)
 	const cardsRef = useRef<HTMLDivElement[]>([])
-	const particlesRef = useRef<HTMLDivElement>(null)
 
 	// itll generate random colors on mount ensuring no adj colors are the same
 	const projectColors = useMemo(() => generateRandomColorSequence(projectsData.length), [])
@@ -80,91 +79,89 @@ export function Projects() {
 
 		const cards = cardsRef.current
 
-		// Set initial positions and z-index
-		gsap.set(cards[0], { y: 0, zIndex: 4 })
-		gsap.set(cards[1], { y: '100vh', zIndex: 3 })
-		gsap.set(cards[2], { y: '100vh', zIndex: 2 })
-		gsap.set(cards[3], { y: '100vh', zIndex: 1 })
+		// Everything created inside this context belongs to this section only,
+		// so cleaning up can't kill the gallery's or any other section's triggers.
+		const ctx = gsap.context(() => {
+			// Set initial positions and z-index
+			gsap.set(cards[0], { y: 0, zIndex: 4 })
+			gsap.set(cards[1], { y: '100vh', zIndex: 3 })
+			gsap.set(cards[2], { y: '100vh', zIndex: 2 })
+			gsap.set(cards[3], { y: '100vh', zIndex: 1 })
 
-		const scrollPerCard = window.innerHeight
-		const totalScrollDistance = scrollPerCard * 3
+			const scrollPerCard = window.innerHeight
+			const totalScrollDistance = scrollPerCard * 3
 
-		ScrollTrigger.create({
-			trigger: containerRef.current,
-			start: 'top top',
-			end: `+=${totalScrollDistance}`,
-			pin: true,
-			pinSpacing: true,
-			anticipatePin: 1,
-		})
-
-		const tl = gsap.timeline({
-			scrollTrigger: {
+			ScrollTrigger.create({
 				trigger: containerRef.current,
 				start: 'top top',
 				end: `+=${totalScrollDistance}`,
-				scrub: 1,
-			},
-		})
+				pin: true,
+				pinSpacing: true,
+				anticipatePin: 1,
+			})
 
-		tl.to(
-			cards[1],
-			{
-				y: 0,
-				duration: 1,
-				onStart: () => {
-					gsap.set(cards[1], { zIndex: 5 })
-					gsap.set(cards[0], { zIndex: 4 })
+			const tl = gsap.timeline({
+				scrollTrigger: {
+					trigger: containerRef.current,
+					start: 'top top',
+					end: `+=${totalScrollDistance}`,
+					scrub: 1,
 				},
-			},
-			0,
-		)
+			})
 
-			.to(
-				cards[2],
+			tl.to(
+				cards[1],
 				{
 					y: 0,
 					duration: 1,
 					onStart: () => {
-						gsap.set(cards[2], { zIndex: 6 })
 						gsap.set(cards[1], { zIndex: 5 })
 						gsap.set(cards[0], { zIndex: 4 })
 					},
 				},
-				1,
+				0,
 			)
 
-			.to(
-				cards[3],
-				{
-					y: 0,
-					duration: 1,
-					onStart: () => {
-						gsap.set(cards[3], { zIndex: 7 })
-						gsap.set(cards[2], { zIndex: 6 })
-						gsap.set(cards[1], { zIndex: 5 })
-						gsap.set(cards[0], { zIndex: 4 })
+				.to(
+					cards[2],
+					{
+						y: 0,
+						duration: 1,
+						onStart: () => {
+							gsap.set(cards[2], { zIndex: 6 })
+							gsap.set(cards[1], { zIndex: 5 })
+							gsap.set(cards[0], { zIndex: 4 })
+						},
 					},
-				},
-				2,
-			)
+					1,
+				)
 
-		return () => {
-			ScrollTrigger.getAll().forEach((trigger) => trigger.kill())
-		}
+				.to(
+					cards[3],
+					{
+						y: 0,
+						duration: 1,
+						onStart: () => {
+							gsap.set(cards[3], { zIndex: 7 })
+							gsap.set(cards[2], { zIndex: 6 })
+							gsap.set(cards[1], { zIndex: 5 })
+							gsap.set(cards[0], { zIndex: 4 })
+						},
+					},
+					2,
+				)
+
+				// A card two levels down is hidden behind two layers of heavy blur.
+				// Switching it off there is invisible and saves a full-screen blur.
+				.set(cards[0], { visibility: 'hidden' }, 2)
+				.set(cards[1], { visibility: 'hidden' }, 3)
+		}, containerRef)
+
+		return () => ctx.revert()
 	}, [])
 
 	return (
-		<div id="projects" className="relative min-h-screen">
-			<div
-				id="achievements"
-				className="absolute left-0 top-0"
-				aria-hidden="true"
-			/>
-			<div
-				ref={particlesRef}
-				className="fixed top-0 left-0 w-full h-full z-0"
-			/>
+		<div id="achievements" className="relative min-h-screen">
 
 			<section className="relative w-full z-10">
 				<div
@@ -249,6 +246,8 @@ export function Projects() {
 											<img
 												src={project.visual}
 												alt={project.title}
+												loading="lazy"
+												decoding="async"
 												className="w-full h-full object-contain rounded-2xl"
 											/>
 										) : (

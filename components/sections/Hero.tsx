@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import ExpandableNavbar from '@/components/RollingExpandableNavbar2';
 import { Mail } from 'lucide-react';
+import { useOnScreen } from '@/lib/useOnScreen';
 
 gsap.registerPlugin(ScrambleTextPlugin);
 
@@ -14,7 +15,24 @@ export function Hero() {
     const gdgRef = useRef(null);
     const vitRef = useRef(null);
     const taglineRef = useRef(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const videoOnScreen = useOnScreen(videoRef, { initial: true });
     const [isHovered, setIsHovered] = useState(false);
+    // The hero only mounts in the browser, after the intro
+    const [videoSrc] = useState(() =>
+        typeof window !== 'undefined' &&
+        window.matchMedia('(max-width: 767px)').matches
+            ? '/media/hero-720.mp4'
+            : '/media/hero-1080.mp4'
+    );
+
+    // Nobody sees the video once it is scrolled away, so stop decoding it
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video) return;
+        if (videoOnScreen) video.play().catch(() => {});
+        else video.pause();
+    }, [videoOnScreen]);
 
     useEffect(() => {
         gsap.to(gdgRef.current, {
@@ -57,7 +75,7 @@ export function Hero() {
             
             {/* Newsletter Button - Top Right */}
             <motion.div 
-                className="fixed top-6 right-6 z-50"
+                className="absolute top-6 left-6 lg:left-auto lg:fixed lg:right-6 z-50"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 4, duration: 0.4 }}
@@ -105,14 +123,15 @@ export function Hero() {
 
             <div className="absolute inset-0 z-0 w-full h-full">
                 <video
+                    ref={videoRef}
+                    src={videoSrc}
+                    poster="/media/hero-poster.jpg"
                     autoPlay
                     loop
                     muted
                     playsInline
                     className="w-full h-full object-cover object-center md:object-[20%_center] lg:object-left opacity-70 md:opacity-100"
-                >
-                    <source src="/assets/hero-video.mp4" type="video/mp4" />
-                </video>
+                />
 
                 <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/50 to-black md:from-transparent" />
             </div>

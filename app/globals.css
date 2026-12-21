@@ -49,11 +49,176 @@ html {
   scroll-behavior: smooth;
 }
 
+@keyframes orb-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.2; }
+  50% { transform: scale(1.2); opacity: 0.3; }
+}
+
+@keyframes ship-by {
+  from { transform: translateX(-140px) rotate(90deg); }
+  to { transform: translateX(110vw) rotate(90deg); }
+}
+
+@keyframes arcade-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .orb-breathe { animation: none; opacity: 0.25; }
+  .ship-by { display: none; }
+}
+
 @layer utilities {
   .glass {
     background: var(--card-glass);
     backdrop-filter: blur(10px);
     border: 1px solid var(--card-border);
+  }
+
+  /* Home newsletter circles: scale and fade only, so the blur is painted once */
+  .orb-breathe {
+    animation: orb-breathe 8s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .arcade-timer {
+    animation: arcade-timer linear forwards;
+  }
+
+  /* The retro font of the cockpit intro, shared by the arcade and the terminal */
+  .font-cockpit {
+    font-family: var(--font-press-start), 'Press Start 2P', monospace;
+  }
+
+  /* ---- Our newsletter, in CSS: colour tiles, squared paper, pixel buttons ---- */
+  .font-pixel {
+    font-family: var(--font-pixel-face), monospace;
+  }
+  .font-print {
+    font-family: var(--font-open-sans), sans-serif;
+  }
+  .tiles {
+    height: 18px;
+    background: repeating-linear-gradient(
+      90deg,
+      #4f6dff 0 32px,
+      #ff5757 32px 64px,
+      #ffde59 64px 96px,
+      #7ed957 96px 128px
+    );
+  }
+  .paper {
+    background-color: #fff;
+    background-image:
+      linear-gradient(#ececec 1px, transparent 1px),
+      linear-gradient(90deg, #ececec 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: #111;
+  }
+  .px {
+    --c: #ffde59;
+    --mid: #a08a2c;
+    --edge: #5e5410;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 4px;
+    padding: 9px 18px 12px;
+    background: var(--c);
+    color: #111;
+    font-family: var(--font-pixel-face), monospace;
+    font-size: 25px;
+    line-height: 1;
+    box-shadow:
+      0 -4px 0 var(--edge),
+      -4px 0 0 var(--edge),
+      4px 0 0 var(--edge),
+      0 4px 0 #14140f,
+      inset 0 -4px 0 var(--mid);
+  }
+  .px-blue { --c: #4f6dff; --mid: #3a35c9; --edge: #0d3f63; color: #fff; }
+  .px-red { --c: #ff5160; --mid: #b32a37; --edge: #6d1019; }
+  .px-green { --c: #7ed957; --mid: #4a9a2b; --edge: #23520f; }
+  .px-white { --c: #fff; --mid: #b9b9b9; --edge: #4a4a4a; }
+  .px-metal { --c: #698684; --mid: #425759; --edge: #1a251d; color: #fff; }
+  button.px:not(:disabled), a.px { cursor: pointer; }
+  button.px:not(:disabled):hover, a.px:hover { filter: brightness(1.1); }
+  button.px:not(:disabled):active, a.px:active {
+    transform: translateY(4px);
+    box-shadow:
+      0 -4px 0 var(--edge),
+      -4px 0 0 var(--edge),
+      4px 0 0 var(--edge),
+      inset 0 4px 0 var(--mid);
+  }
+  .px:disabled { opacity: 0.55; }
+
+  /* ---- The cockpit from the intro, in CSS: metal plates and the monitor ---- */
+  .plate {
+    position: relative;
+    background: #425759;
+    border: 4px solid;
+    border-color: #698684 #283438 #1a251d #617575;
+    outline: 4px solid #0c1210;
+    color: #fff;
+  }
+  .plate::before,
+  .plate::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    width: 6px;
+    pointer-events: none;
+    background:
+      linear-gradient(#1a251d, #1a251d) top / 6px 6px no-repeat,
+      linear-gradient(#1a251d, #1a251d) bottom / 6px 6px no-repeat;
+  }
+  .plate::before { left: 8px; }
+  .plate::after { right: 8px; }
+  .monitor {
+    background: #6c7e72;
+    border: 4px solid;
+    border-color: #98ac97 #4c5c50 #3a473d #98ac97;
+    outline: 4px solid #0c1210;
+    padding: 18px;
+  }
+  .monitor-screen {
+    position: relative;
+    background: #101a13;
+    border: 6px solid #080d0a;
+    box-shadow: 0 0 0 4px #405147;
+    color: #cfe3cd;
+  }
+  .monitor .px { z-index: 1; } /* above the scanlines */
+  .monitor-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(transparent 50%, rgba(0, 0, 0, 0.22) 50%);
+    background-size: 100% 4px;
+  }
+
+  .ship-by {
+    animation: ship-by 2.2s linear both;
+  }
+
+  /* Terminal mode: the same scanlines and glow as the cockpit screen */
+  .terminal-crt {
+    text-shadow: 0 0 10px rgba(169, 199, 169, 0.5);
+  }
+  .terminal-crt::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.3) 50%);
+    background-size: 100% 4px;
   }
 
   .text-glow {

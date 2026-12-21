@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 'use client'
 import { motion } from 'framer-motion'
+import Link from 'next/link'
+import { OPEN_TERMINAL } from '@/components/TerminalHost'
 import { Github, Twitter, Linkedin, Instagram, Mail } from 'lucide-react'
 
 export function Footer({ isNewsletterPage = false }: { isNewsletterPage?: boolean }) {
@@ -37,9 +39,9 @@ export function Footer({ isNewsletterPage = false }: { isNewsletterPage?: boolea
 			<div className={`px-10 container mx-auto sm:px-4 sm:px-6 lg:px-8 rounded-[3rem] glass p-10 shadow-xl ${
 				isNewsletterPage ? 'backdrop-blur-sm bg-black/95' : ''
 			}`}>
-				<div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-11 gap-8 md:gap-12 mb-12 ">
+				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-11 gap-8 md:gap-12 mb-12 ">
 					{/* Brand and mission */}
-					<div className="md:col-span-1 lg:col-span-5">
+					<div className="md:col-span-1 lg:col-span-4">
 						<div className="flex items-center space-x-2 mb-6">
 							<img
 								src="/gdg.png"
@@ -56,24 +58,28 @@ export function Footer({ isNewsletterPage = false }: { isNewsletterPage?: boolea
 						<div className="flex space-x-5">
 							<a
 								href="https://www.instagram.com/gdg.vitpune/"
+								aria-label="Instagram"
 								className="text-white hover:text-red-500 transition-colors"
 							>
 								<Instagram className="size-8" />
 							</a>
 							<a
 								href="https://x.com/gdscvitpune"
+								aria-label="X"
 								className="text-white hover:text-red-500 transition-colors"
 							>
 								<Twitter className="size-8" />
 							</a>
 							<a
 								href="https://github.com/gdgvitpune"
+								aria-label="GitHub"
 								className="text-white hover:text-red-500 transition-colors"
 							>
 								<Github className="size-8" />
 							</a>
 							<a
 								href="https://www.linkedin.com/company/gdgvitpune"
+								aria-label="LinkedIn"
 								className="text-white hover:text-red-500 transition-colors"
 								target="_blank"
 							>
@@ -90,44 +96,80 @@ export function Footer({ isNewsletterPage = false }: { isNewsletterPage?: boolea
 						</h3>
 						<ul className="space-y-3">
 							<li>
-								<a
-									href="#mission"
+								<Link
+									href="/#mission"
 									className="text-white hover:text-red-500 text-md transition-colors"
 								>
 									Our Mission
-								</a>
+								</Link>
 							</li>
 							<li>
-								<a
-									href="#events"
+								<Link
+									href="/#events"
 									className="text-white hover:text-red-500 text-md transition-colors"
 								>
 									Events
-								</a>
+								</Link>
 							</li>
 							<li>
-								<a
-									href="#achievements"
+								<Link
+									href="/#achievements"
 									className="text-white hover:text-red-500 text-md transition-colors"
 								>
 									Achievements
-								</a>
+								</Link>
 							</li>
 							<li>
-								<a
-									href="#projects"
+								<Link
+									href="/#projects"
 									className="text-white hover:text-red-500 text-md transition-colors"
 								>
 									Projects
-								</a>
+								</Link>
 							</li>
 							<li>
-								<a
-									href="#team"
+								<Link
+									href="/#team"
 									className="text-white hover:text-red-500 text-md transition-colors"
 								>
 									Team
-								</a>
+								</Link>
+							</li>
+						</ul>
+					</div>
+
+					<div className="lg:ml-auto md:col-span-1 lg:col-span-2">
+						<h3 className="text-white font-semibold mb-4">
+							Explore
+						</h3>
+						<ul className="space-y-3">
+							{[
+								['Arcade', '/arcade'],
+								['Newsletter', '/newsletter'],
+								['Join Us', '/join'],
+								['Mission Patches', '/patches'],
+								['Verify a Certificate', '/verify'],
+							].map(([label, href]) => (
+								<li key={href}>
+									<Link
+										href={href}
+										className="text-white hover:text-red-500 text-md transition-colors"
+									>
+										{label}
+									</Link>
+								</li>
+							))}
+							<li>
+								<button
+									type="button"
+									onClick={() =>
+										window.dispatchEvent(new Event(OPEN_TERMINAL))
+									}
+									title="Shortcut: the ` key"
+									className="text-white hover:text-red-500 text-md transition-colors"
+								>
+									Terminal Mode
+								</button>
 							</li>
 						</ul>
 					</div>

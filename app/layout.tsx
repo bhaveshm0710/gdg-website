@@ -1,9 +1,18 @@
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import {
+	Geist,
+	Geist_Mono,
+	Jersey_10,
+	Open_Sans,
+	Press_Start_2P,
+} from 'next/font/google'
 import './globals.css'
 import 'lenis/dist/lenis.css'
 import { Partytown } from '@qwik.dev/partytown/react'
 import RouteTracker from '@/components/RouteTracker'
+import SmoothScroll from '@/components/SmoothScroll'
+import { TerminalHost } from '@/components/TerminalHost'
+import { PwaSetup } from '@/components/PwaSetup'
 
 const geistSans = Geist({
 	variable: '--font-geist-sans',
@@ -15,7 +24,32 @@ const geistMono = Geist_Mono({
 	subsets: ['latin'],
 })
 
+const pressStart = Press_Start_2P({
+	variable: '--font-press-start',
+	weight: '400',
+	subsets: ['latin'],
+})
+
+// Pixel headings and plain text, like our printed newsletter
+const jersey = Jersey_10({
+	variable: '--font-pixel-face',
+	weight: '400',
+	subsets: ['latin'],
+	preload: false,
+})
+
+const openSans = Open_Sans({
+	variable: '--font-open-sans',
+	subsets: ['latin'],
+	preload: false,
+})
+
+export const viewport: Viewport = {
+	themeColor: '#000000',
+}
+
 export const metadata: Metadata = {
+	metadataBase: new URL('https://gdgvitpune.com'),
 	title: {
 		default: 'Google Developer Groups - VIT Pune',
 		template: '%s | GDG VIT Pune',
@@ -46,6 +80,7 @@ export const metadata: Metadata = {
 	creator: 'GDG VIT Pune',
 	publisher: 'GDG VIT Pune',
 	category: 'Technology',
+	icons: { apple: '/icons/apple-touch-icon.png' },
 	robots: {
 		index: true,
 		follow: true,
@@ -63,12 +98,14 @@ export const metadata: Metadata = {
 			'Official website of Google Developer Groups (GDG) VIT Pune — events, projects, and community.',
 		type: 'website',
 		siteName: 'GDG VIT Pune',
+		images: ['/media/hero-poster.jpg'],
 	},
 	twitter: {
 		card: 'summary_large_image',
 		title: 'Google Developer Groups - VIT Pune',
 		description:
 			'Official website of Google Developer Groups (GDG) VIT Pune — events, projects, and community.',
+		images: ['/media/hero-poster.jpg'],
 	},
 	alternates: {
 		canonical: 'https://gdgvitpune.com',
@@ -95,7 +132,7 @@ export default function RootLayout({
 		'@context': 'https://schema.org',
 		'@type': 'Person',
 		name: 'Kabir Khanuja',
-		jobTitle: 'Co-Head of Cloud',
+		jobTitle: 'Organizer',
 		url: siteUrl,
 		sameAs: [
 			'https://linkedin.com/in/kabirkhanuja',
@@ -154,10 +191,13 @@ export default function RootLayout({
 				/>
 			</head>
 			<body
-				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+				className={`${geistSans.variable} ${geistMono.variable} ${pressStart.variable} ${jersey.variable} ${openSans.variable} antialiased`}
 			>
 				<RouteTracker />
+				<SmoothScroll />
 				{children}
+				<TerminalHost />
+				<PwaSetup />
 			</body>
 			<script
 				src="https://beamanalytics.b-cdn.net/beam.min.js"

@@ -1,10 +1,16 @@
 "use client"
 import { useState, useEffect } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { scrollToElement } from '@/lib/smoothScroll';
 import SpaceLoader from '@/components/SpaceLoader';
 import Galaxy from '@/components/Galaxy';
 import { Hero } from '@/components/sections/Hero';
 import { Mission } from '@/components/sections/Mission';
 import { Events } from '@/components/sections/Events';
+import { ProjectShowcase } from '@/components/sections/ProjectShowcase';
+import { WeeklyTrivia } from '@/components/sections/WeeklyTrivia';
+import { MobileMenu } from '@/components/MobileMenu';
+import { AskGdg } from '@/components/AskGdg';
 import { TeamSection } from '@/components/sections/TeamSection';
 import { Projects } from '@/components/sections/Projects';
 import { GallerySection } from '@/components/sections/GallerySection';
@@ -46,6 +52,18 @@ export default function Home() {
     }
   }, [isLoading]);
 
+  useEffect(() => {
+    // Links like /#events from another page: the section only exists once the intro is over
+    if (isLoading || !window.location.hash) return;
+    const hash = window.location.hash;
+    const timer = setTimeout(() => {
+      ScrollTrigger.refresh();
+      const section = document.getElementById(hash.slice(1));
+      if (section) scrollToElement(section, { immediate: true });
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
+
   if (isLoading) {
     return <SpaceLoader onComplete={() => setIsLoading(false)} duration={3500} />;
   }
@@ -68,13 +86,17 @@ export default function Home() {
       </div>
 
       {/* Content - Positioned above the galaxy background */}
-       <Hero />
+      <MobileMenu />
+      <AskGdg />
+      <Hero />
       <div className="relative z-10">
         <Mission />
         <Events />
         <Projects />
+        <ProjectShowcase />
         <TeamSection />
         <GallerySection />
+        <WeeklyTrivia />
         <Newsletter />
         <Footer />
       </div>

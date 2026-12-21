@@ -189,9 +189,18 @@ interface GalaxyProps {
 	transparent?: boolean
 }
 
+// Kept outside the component so a parent re-render never rebuilds the WebGL scene.
+const DEFAULT_FOCAL: [number, number] = [0.5, 0.5]
+const DEFAULT_ROTATION: [number, number] = [1.0, 0.0]
+
+// The stars drift slowly, so 30 frames a second look the same as 60 or 120
+// and leave the rest of the GPU time for scrolling.
+const FRAME_MS = 1000 / 30
+const PHONE_SCALE = 0.75
+
 export default function Galaxy({
-	focal = [0.5, 0.5],
-	rotation = [1.0, 0.0],
+	focal = DEFAULT_FOCAL,
+	rotation = DEFAULT_ROTATION,
 	starSpeed = 0.5,
 	density = 1,
 	hueShift = 140,
@@ -234,9 +243,23 @@ export default function Galaxy({
 		// eslint-disable-next-line prefer-const
 		let program: Program
 
+		const isPhone = window.matchMedia('(max-width: 767px)').matches
+		let lastWidth = 0
+		let lastHeight = 0
+
 		function resize() {
-			const scale = 1
-			renderer.setSize(ctn.offsetWidth * scale, ctn.offsetHeight * scale)
+			const width = ctn.offsetWidth
+			const height = ctn.offsetHeight
+			// Phone address bars change the height on every scroll direction change.
+			// The canvas is stretched by CSS, so only rebuild it when it really grew.
+			if (width === lastWidth && height <= lastHeight) return
+			lastWidth = width
+			lastHeight = height
+			const scale = isPhone ? PHONE_SCALE : 1
+			renderer.setSize(width * scale, height * scale)
+			// setSize also writes inline pixel sizes; let the stylesheet's 100% win
+			gl.canvas.style.width = ''
+			gl.canvas.style.height = ''
 			if (program) {
 				program.uniforms.uResolution.value = new Color(
 					gl.canvas.width,
@@ -286,17 +309,23 @@ export default function Galaxy({
 		})
 
 		const mesh = new Mesh(gl, { geometry, program })
-		let animateId: number
+		let animateId = 0
+		let lastFrame = 0
 
 		function update(t: number) {
 			animateId = requestAnimationFrame(update)
+			if (t - lastFrame < FRAME_MS - 2) return
+			lastFrame = t
+			// On laptops the hero video hides the stars while the page is at the top
+			if (!isPhone && window.scrollY < 1 && document.getElementById('home'))
+				return
 			if (!disableAnimation) {
 				program.uniforms.uTime.value = t * 0.001
 				program.uniforms.uStarSpeed.value =
 					(t * 0.001 * starSpeed) / 10.0
 			}
 
-			const lerpFactor = 0.05
+			const lerpFactor = 0.1 // 0.05 at 60 fps
 			smoothMousePos.current.x +=
 				(targetMousePos.current.x - smoothMousePos.current.x) *
 				lerpFactor
@@ -315,7 +344,19 @@ export default function Galaxy({
 
 			renderer.render({ scene: mesh })
 		}
-		animateId = requestAnimationFrame(update)
+
+		function start() {
+			cancelAnimationFrame(animateId)
+			animateId = requestAnimationFrame(update)
+		}
+
+		function handleVisibility() {
+			if (document.hidden) cancelAnimationFrame(animateId)
+			else start()
+		}
+
+		start()
+		document.addEventListener('visibilitychange', handleVisibility)
 		ctn.appendChild(gl.canvas)
 
 		function handleMouseMove(e: MouseEvent) {
@@ -337,6 +378,7 @@ export default function Galaxy({
 
 		return () => {
 			cancelAnimationFrame(animateId)
+			document.removeEventListener('visibilitychange', handleVisibility)
 			window.removeEventListener('resize', resize)
 			if (mouseInteraction) {
 				ctn.removeEventListener('mousemove', handleMouseMove)

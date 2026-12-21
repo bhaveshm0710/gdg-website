@@ -3,34 +3,23 @@
 import { motion } from 'framer-motion';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { useRef } from 'react';
+import { useOnScreen } from '@/lib/useOnScreen';
 
 export function Newsletter() {
+    const sectionRef = useRef<HTMLElement>(null);
+    const playState = useOnScreen(sectionRef) ? 'running' : 'paused';
+
     return (
-        <section id="newsletter" className="relative py-24 px-6 overflow-hidden">
-            {/* Gradient orbs */}
-            <motion.div 
-                className="absolute top-1/4 -left-32 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"
-                animate={{
-                    scale: [1, 1.2, 1],
-                    opacity: [0.2, 0.3, 0.2]
-                }}
-                transition={{
-                    duration: 8,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                }}
+        <section id="newsletter" ref={sectionRef} className="relative py-24 px-6 overflow-hidden">
+            {/* Gradient orbs: they breathe only while this section is on screen */}
+            <div
+                className="orb-breathe absolute top-1/4 -left-32 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"
+                style={{ animationPlayState: playState }}
             />
-            <motion.div 
-                className="absolute bottom-1/4 -right-32 w-96 h-96 bg-red-500/20 rounded-full blur-3xl"
-                animate={{
-                    scale: [1.2, 1, 1.2],
-                    opacity: [0.3, 0.2, 0.3]
-                }}
-                transition={{
-                    duration: 8,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                }}
+            <div
+                className="orb-breathe absolute bottom-1/4 -right-32 w-96 h-96 bg-red-500/20 rounded-full blur-3xl"
+                style={{ animationPlayState: playState, animationDelay: '-4s' }}
             />
 
             <div className="max-w-4xl mx-auto relative z-10">
@@ -49,12 +38,12 @@ export function Newsletter() {
                         transition={{ delay: 0.2 }}
                         viewport={{ once: true }}
                     >
-                        <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                        <div
+                            className="animate-spin [animation-duration:20s]"
+                            style={{ animationPlayState: playState }}
                         >
                             <Sparkles className="w-6 h-6 text-yellow-400/70" />
-                        </motion.div>
+                        </div>
                         <span className="text-sm font-semibold text-yellow-400/70 uppercase tracking-wider">
                             Join Our Community
                         </span>

@@ -1,283 +1,128 @@
-export const teamMembers = [
-	{
-		image: '/AB4.png',
-		hoverImage: '/AB7.jpeg',
-		name: 'Aditya Bhattacharya',
-		role: 'Co-Lead',
-		description: 'Fellow Font Appreciator',
-		social: {
+/**
+ * The core team. Update only this file when the team changes; the design stays the same.
+ *
+ * New members come from the Google Form (name, role, domain, photo, LinkedIn, one-line intro):
+ *   1. Resize the photo to about 760 px wide, save it as .webp in public/team/.
+ *   2. Add one entry to coreTeam.members. The site groups people by `domain` by itself.
+ * When a team finishes its year, move its entries to pastTeam so their work stays credited.
+ */
+
+export const DOMAINS = {
+	leads: 'Chapter Leads',
+	cloud: 'Cloud',
+	aiml: 'Artificial Intelligence & Machine Learning',
+	web: 'Web Development',
+	app: 'App Development',
+	web3: 'Web3',
+	multimedia: 'Multimedia',
+	content: 'Content Creation',
+	execution: 'Execution',
+	finance: 'Finance & Sponsorship',
+	outreach: 'Publicity & Outreach',
+} as const
+
+export type Domain = keyof typeof DOMAINS
+
+export type TeamMember = {
+	name: string
+	role: string
+	domain: Domain
+	image: string
+	hoverImage?: string
+	linkedin?: string
+	intro?: string // one line, shown on the card when filled in
+}
+
+export const coreTeam: { term: string; members: TeamMember[] } = {
+	term: '2026-27',
+	// Taken from the chapter page on gdg.community.dev. Domain heads arrive from the form.
+	members: [
+		{
+			name: 'Alesha Mulla',
+			role: 'Organizer',
+			domain: 'leads',
+			image: '/team/Alesha.webp',
+		},
+		{
+			name: 'Kabir Khanuja',
+			role: 'Organizer',
+			domain: 'leads',
+			image: '/team/kabirkhanuja.webp',
+			hoverImage: '/team/kabirkhanuja2.webp',
+			linkedin: 'https://linkedin.com/in/kabirkhanuja',
+		},
+		{
+			name: 'Kartik Chavan',
+			role: 'Community Advisor',
+			domain: 'leads',
+			image: '/team/Kartik.webp',
+		},
+	],
+}
+
+export const pastTeam: { term: string; members: TeamMember[] } = {
+	term: '2025-26',
+	members: [
+		{
+			name: 'Aditya Bhattacharya',
+			role: 'Co-Lead',
+			domain: 'leads',
+			image: '/team/AB4.webp',
+			hoverImage: '/team/AB7.webp',
 			linkedin:
 				'https://www.linkedin.com/in/aditya-bhattacharya-software-developer/',
-			github: 'https://github.com/AdityaBhattacharya1',
-			instagram: 'https://www.instagram.com/_aditya.bhattacharya_/',
 		},
-	},
+		{ name: 'Kartik Chavan', role: 'Organizer', domain: 'leads', image: '/team/Kartik.webp' },
+		{ name: 'Aparna Nimishakavi', role: 'Co-Lead', domain: 'leads', image: '/team/aparna.webp' },
+		{ name: 'Orison', role: 'Head', domain: 'cloud', image: '/team/Orison.webp' },
+		{
+			name: 'Kabir',
+			role: 'Co-Head',
+			domain: 'cloud',
+			image: '/team/kabirkhanuja.webp',
+			linkedin: 'https://linkedin.com/in/kabirkhanuja',
+		},
+		{ name: 'Sarvadnya', role: 'Head', domain: 'aiml', image: '/team/S.webp' },
+		{ name: 'Mahendrakumar', role: 'Co-Head', domain: 'aiml', image: '/team/M.webp' },
+		{ name: 'Pallav', role: 'Head', domain: 'web', image: '/team/Pallav.webp' },
+		{ name: 'Vedant', role: 'Co-Head', domain: 'web', image: '/team/Vedant.webp' },
+		{ name: 'Animesh', role: 'Head', domain: 'app', image: '/team/Animesh.webp' },
+		{ name: 'Ritik', role: 'Co-Head', domain: 'app', image: '/team/ritik.webp' },
+		{ name: 'Imran', role: 'Head', domain: 'web3', image: '/team/Imran.webp' },
+		{ name: 'Swanandi', role: 'Co-Head', domain: 'web3', image: '/team/Swanandi.webp' },
+		{ name: 'Ananya', role: 'Head', domain: 'multimedia', image: '/team/a.webp' },
+		{ name: 'Alesha', role: 'Co-Head', domain: 'multimedia', image: '/team/Alesha.webp' },
+		{ name: 'Parnika', role: 'Co-Head', domain: 'multimedia', image: '/team/Parnika.webp' },
+		{ name: 'Shruti', role: 'Head', domain: 'content', image: '/team/Shruti.webp' },
+		{ name: 'Varad', role: 'Co-Head', domain: 'content', image: '/team/varad.webp' },
+		{ name: 'Anush', role: 'Head', domain: 'execution', image: '/team/Anush.webp' },
+		{ name: 'Riddhi', role: 'Co-Head', domain: 'execution', image: '/team/riddhi.webp' },
+		{ name: 'Atharva', role: 'Head', domain: 'finance', image: '/team/Atharva.webp' },
+		{ name: 'Anvay', role: 'Co-Head', domain: 'finance', image: '/team/Anvay.webp' },
+		{ name: 'Suhani', role: 'Co-Head', domain: 'finance', image: '/team/Suhani.webp' },
+		{ name: 'Sahil', role: 'Head', domain: 'outreach', image: '/team/Sahil.webp' },
+		{ name: 'Aditya', role: 'Co-Head', domain: 'outreach', image: '/team/Ab.webp' },
+	],
+}
 
-	{
-		image: '/Kartik.jpg',
-		name: 'Kartik Chavan',
-		role: 'Organizer',
-		description: 'Full-stack architect passionate about scalable solutions',
-		social: {
-			linkedin: 'https://linkedin.com/in/sarahchen',
-			github: 'https://github.com/sarahchen',
-			instagram: 'https://instagram.com/sarahchen',
-		},
-	},
-	{
-		image: '/aparna.jpg',
-		name: 'Aparna Nimishakavi',
-		role: 'Co-Lead',
-		description:
-			'Award-winning designer creating beautiful user experiences',
-		social: {
-			linkedin: 'https://linkedin.com/in/marcuswilliams',
-			github: 'https://github.com/marcuswilliams',
-			instagram: 'https://instagram.com/marcuswilliams',
-		},
-	},
-	{
-		image: '/a.png',
-		name: 'Ananya',
-		role: 'Head of Multimedia',
-		description: 'Growth strategist driving brand visibility worldwide',
-		social: {
-			linkedin: 'https://linkedin.com/in/emilyrodriguez',
-			github: 'https://github.com/emilyrodriguez',
-			instagram: 'https://instagram.com/emilyrodriguez',
-		},
-	},
-	{
-		image: '/Alesha.jpeg',
-		name: 'Alesha',
-		role: 'Co-Head of Multimedia',
-		description: 'Silly and Goofy',
-		social: {
-			linkedin: 'https://linkedin.com/in/davidkim',
-			github: 'https://github.com/davidkim',
-			instagram: 'https://instagram.com/davidkim',
-		},
-	},
-	{
-		image: '/Parnika.jpeg',
-		name: 'Parnika',
-		role: 'Co-Head of Multimedia',
-		description: 'User-focused PM delivering impactful features',
-		social: {
-			linkedin: 'https://linkedin.com/in/lisathompson',
-			github: 'https://github.com/lisathompson',
-			instagram: 'https://instagram.com/lisathompson',
-		},
-	},
-	{
-		image: '/Orison.jpg',
-		name: 'Orison',
-		role: 'Head of Cloud',
-		description: 'React specialist crafting performant interfaces',
-		social: {
-			linkedin: 'https://linkedin.com/in/annamuller',
-			github: 'https://github.com/annamuller',
-			instagram: 'https://instagram.com/annamuller',
-		},
-	},
-	{
-	image: '/kabirkhanuja.jpeg',
-	hoverImage: '/kabirkhanuja2.jpeg',
-	name: 'Kabir',
-	seoName: 'Kabir Khanuja',
-	role: 'Co-Head of Cloud',
-	description: 'Bro thinks beyond gpt-d solutions (click or hover on the card)',
-	social: {
-		linkedin: 'https://linkedin.com/in/kabirkhanuja',
-		github: 'https://github.com/KabirKhanuja',
-		instagram: 'https://www.instagram.com/kabirkhanuja/',
-	},
-	},
-	{
-		image: '/Anush.jpg',
-		name: 'Anush',
-		role: 'Head of Execution',
-		description: 'AI/ML expert turning data into actionable insights',
-		social: {
-			linkedin: 'https://linkedin.com/in/jamespatel',
-			github: 'https://github.com/jamespatel',
-			instagram: 'https://instagram.com/jamespatel',
-		},
-	},
-	{
-		image: '/riddhi.png',
-		name: 'Riddhi',
-		role: 'Co-Head of Execution',
-		description: 'React specialist crafting performant interfaces',
-		social: {
-			linkedin: 'https://linkedin.com/in/annamuller',
-			github: 'https://github.com/annamuller',
-			instagram: 'https://instagram.com/annamuller',
-		},
-	},
-	{
-		image: '/Shruti.jpg',
-		name: 'Shruti',
-		role: 'Head of Content Creation',
-		description: 'React specialist crafting performant interfaces',
-		social: {
-			linkedin: 'https://linkedin.com/in/annamuller',
-			github: 'https://github.com/annamuller',
-			instagram: 'https://instagram.com/annamuller',
-		},
-	},
-	{
-		image: '/varad.jpeg',
-		name: 'Varad',
-		role: 'Co-Head of Content Creation',
-		description: 'React specialist crafting performant interfaces',
-		social: {
-			linkedin: 'https://linkedin.com/in/annamuller',
-			github: 'https://github.com/annamuller',
-			instagram: 'https://instagram.com/annamuller',
-		},
-	},
-	{
-		image: '/Atharva.png',
-		name: 'Atharva',
-		role: 'Head of Finance & Sponsorship',
-		description: 'React specialist crafting performant interfaces',
-		social: {
-			linkedin: 'https://linkedin.com/in/annamuller',
-			github: 'https://github.com/annamuller',
-			instagram: 'https://instagram.com/annamuller',
-		},
-	},
-	{
-		image: '/Anvay.jpg',
-		name: 'Anvay',
-		role: 'Co-Head of Finance & Sponsorship',
-		description: 'React specialist crafting performant interfaces',
-		social: {
-			linkedin: 'https://linkedin.com/in/annamuller',
-			github: 'https://github.com/annamuller',
-			instagram: 'https://instagram.com/annamuller',
-		},
-	},
-	{
-		image: '/Suhani.jpg',
-		name: 'Suhani',
-		role: 'Co-Head of Finance & Sponsorship',
-		description: 'React specialist crafting performant interfaces',
-		social: {
-			linkedin: 'https://linkedin.com/in/annamuller',
-			github: 'https://github.com/annamuller',
-			instagram: 'https://instagram.com/annamuller',
-		},
-	},
-	{
-		image: '/Sahil.jpg',
-		name: 'Sahil',
-		role: 'Head of Publicity & Outreach',
-		description: 'Fellow Font Appreciator',
-		social: {
-			linkedin: 'https://linkedin.com/in/alexjohnson',
-			github: 'https://github.com/alexjohnson',
-			instagram: 'https://instagram.com/alexjohnson',
-		},
-	},
-	{
-		image: '/Ab.jpg',
-		name: 'Aditya',
-		role: 'Co-Head of Publicity & Outreach',
-		description: 'Fellow Font Appreciator',
-		social: {
-			linkedin: 'https://linkedin.com/in/alexjohnson',
-			github: 'https://github.com/alexjohnson',
-			instagram: 'https://instagram.com/alexjohnson',
-		},
-	},
-	{
-		image: '/S.jpg',
-		name: 'Sarvadnya',
-		role: 'Head of Artficial Intelligence & Machine Learning',
-		description: 'Fellow Font Appreciator',
-		social: {
-			linkedin: 'https://linkedin.com/in/alexjohnson',
-			github: 'https://github.com/alexjohnson',
-			instagram: 'https://instagram.com/alexjohnson',
-		},
-	},
-	{
-		image: '/M.png',
-		name: 'Mahendrakumar',
-		role: 'Co-Head of Artficial Intelligence & Machine Learning',
-		description: 'React specialist crafting performant interfaces',
-		social: {
-			linkedin: 'https://linkedin.com/in/annamuller',
-			github: 'https://github.com/annamuller',
-			instagram: 'https://instagram.com/annamuller',
-		},
-	},
-	{
-		image: '/Pallav.jpg',
-		name: 'Pallav',
-		role: 'Head of Web Developement',
-		description: 'React specialist crafting performant interfaces',
-		social: {
-			linkedin: 'https://linkedin.com/in/annamuller',
-			github: 'https://github.com/annamuller',
-			instagram: 'https://instagram.com/annamuller',
-		},
-	},
-	{
-		image: '/Vedant.jpg',
-		name: 'Vedant',
-		role: 'Co-Head of Web Developement',
-		description: 'Fellow Font Appreciator',
-		social: {
-			linkedin: 'https://linkedin.com/in/alexjohnson',
-			github: 'https://github.com/alexjohnson',
-			instagram: 'https://instagram.com/alexjohnson',
-		},
-	},
-	{
-		image: '/Animesh.jpg',
-		name: 'Animesh',
-		role: 'Head of App Developement',
-		description: 'Fellow Font Appreciator',
-		social: {
-			linkedin: 'https://linkedin.com/in/alexjohnson',
-			github: 'https://github.com/alexjohnson',
-			instagram: 'https://instagram.com/alexjohnson',
-		},
-	},
-	{
-		image: '/ritik.jpg',
-		name: 'Ritik',
-		role: 'Co-Head of App Developement',
-		description: 'Fellow Font Appreciator',
-		social: {
-			linkedin: 'https://linkedin.com/in/alexjohnson',
-			github: 'https://github.com/alexjohnson',
-			instagram: 'https://instagram.com/alexjohnson',
-		},
-	},
-	{
-		image: '/Imran.png',
-		name: 'Imran',
-		role: 'Head of Web3',
-		description: 'Fellow Font Appreciator',
-		social: {
-			linkedin: 'https://linkedin.com/in/alexjohnson',
-			github: 'https://github.com/alexjohnson',
-			instagram: 'https://instagram.com/alexjohnson',
-		},
-	},
-	{
-		image: 'Swanandi.jpg',
-		name: 'Swanandi',
-		role: 'Co-Head of Web3',
-		description: 'Fellow Font Appreciator',
-		social: {
-			linkedin: 'https://linkedin.com/in/alexjohnson',
-			github: 'https://github.com/alexjohnson',
-			instagram: 'https://instagram.com/alexjohnson',
-		},
-	},
-]
+/**
+ * "Where are they now": past members and what they do today.
+ * Add only what the person agreed to share.
+ */
+export const alumni: {
+	name: string
+	image: string
+	then: string // 'Head of Cloud, 2025-26'
+	now: string // 'Software engineer at ...'
+	linkedin?: string
+}[] = []
+
+export function groupByDomain(members: TeamMember[]) {
+	return (Object.keys(DOMAINS) as Domain[])
+		.map((domain) => ({
+			domain,
+			title: DOMAINS[domain],
+			members: members.filter((member) => member.domain === domain),
+		}))
+		.filter((group) => group.members.length > 0)
+}

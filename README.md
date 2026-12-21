@@ -29,5 +29,5 @@ This is a static website built with Next.js 15, Tailwind CSS v4, and Framer Moti
 ## Customization
 
 -   **Images**: Replace `public/hero-bg.png` with your desired background.
--   **Content**: Edit the data arrays in `components/sections/*.tsx` files.
+-   **Content**: Edit the files in `data/`. See [docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md).
 -   **Theme**: Adjust colors in `app/globals.css` or Tailwind classes.

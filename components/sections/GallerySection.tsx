@@ -1,138 +1,57 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import Image from 'next/image'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { galleryItems } from '@/data/gallery'
-import Lenis from 'lenis'
+
+const twoDigits = (n: number) => String(n).padStart(2, '0')
 
 export function GallerySection() {
 	const sectionRef = useRef<HTMLDivElement>(null)
 	const trackRef = useRef<HTMLDivElement>(null)
-	const [scrollDistance, setScrollDistance] = useState(0)
-	const [activeIndex, setActiveIndex] = useState(0)
+	const counterRef = useRef<HTMLSpanElement>(null)
 
 	useEffect(() => {
-		const track = trackRef.current
-		if (!track) return
-
-		const calculateDistance = () => {
-			const trackWidth = track.scrollWidth
-			const viewportWidth = window.innerWidth
-			const distance = Math.max(trackWidth - viewportWidth, 0)
-			setScrollDistance(distance)
-		}
-
-		// initial + delayed calc for images
-		setTimeout(calculateDistance, 100)
-		window.addEventListener('resize', calculateDistance)
-		window.addEventListener('load', calculateDistance)
-
-		// observe content changes (images added/loaded, DOM updates)
-		let ro: ResizeObserver | null = null
-		if (typeof ResizeObserver !== 'undefined') {
-			ro = new ResizeObserver(calculateDistance)
-			ro.observe(track)
-		}
-
-		return () => {
-			window.removeEventListener('resize', calculateDistance)
-			window.removeEventListener('load', calculateDistance)
-			if (ro) ro.disconnect()
-		}
-	}, [])
-
-	useEffect(() => {
-		if (scrollDistance === 0) return
-
 		const section = sectionRef.current
 		const track = trackRef.current
 		if (!section || !track) return
 
-		let gsap: GSAP
-		let ScrollTrigger: typeof import('gsap/ScrollTrigger').ScrollTrigger
-		let ctx: gsap.Context
+		gsap.registerPlugin(ScrollTrigger)
 
-		const initAnimation = async () => {
-			const gsapModule = await import('gsap')
-			const stModule = await import('gsap/ScrollTrigger')
+		// Measured again by ScrollTrigger on every refresh, so a resize only
+		// updates the numbers instead of building the whole animation again.
+		const distance = () =>
+			Math.max(track.scrollWidth - window.innerWidth, 0)
 
-			gsap = gsapModule.gsap || gsapModule.default
-			ScrollTrigger = stModule.ScrollTrigger
-
-			// Initialize a new Lenis instance for smooth scrolling
-			const lenis = new Lenis()
-
-			// Synchronize Lenis scrolling with GSAP's ScrollTrigger plugin
-			lenis.on('scroll', ScrollTrigger.update)
-
-			// Add Lenis's requestAnimationFrame (raf) method to GSAP's ticker
-			// This ensures Lenis's smooth scroll animation updates on each GSAP tick
-			gsap.ticker.add((time: number) => {
-				lenis.raf(time * 1000) // Convert time from seconds to milliseconds
-			})
-
-			// Disable lag smoothing in GSAP to prevent any delay in scroll animations
-			gsap.ticker.lagSmoothing(0)
-
-			if (!gsap || !ScrollTrigger) {
-				console.error('Failed to load GSAP')
-				return
-			}
-
-			gsap.registerPlugin(ScrollTrigger)
-
-			const findScrollParent = (
-				element: HTMLElement | null,
-			): HTMLElement | Window => {
-				if (!element) return window
-				const style = getComputedStyle(element)
-				if (
-					style.overflow === 'auto' ||
-					style.overflow === 'scroll' ||
-					style.overflowY === 'auto' ||
-					style.overflowY === 'scroll'
-				) {
-					return element
-				}
-				return findScrollParent(element.parentElement)
-			}
-
-			const scrollContainer = findScrollParent(section)
-
-			ctx = gsap.context(() => {
-				gsap.to(track, {
-					x: -scrollDistance,
-					ease: 'none',
-					scrollTrigger: {
-						trigger: section,
-						start: 'top top',
-						end: () => `+=${scrollDistance}`,
-						scrub: 1,
-						pin: true,
-						anticipatePin: 1,
-						invalidateOnRefresh: true,
-						scroller:
-							scrollContainer === window
-								? undefined
-								: scrollContainer,
-						onUpdate: (self) => {
-							const progress = self.progress
-							const index = Math.round(
-								progress * (galleryItems.length - 1),
-							)
-							setActiveIndex(index)
-						},
+		const ctx = gsap.context(() => {
+			gsap.to(track, {
+				x: () => -distance(),
+				ease: 'none',
+				scrollTrigger: {
+					trigger: section,
+					start: 'top top',
+					end: () => `+=${distance()}`,
+					scrub: 1,
+					pin: true,
+					anticipatePin: 1,
+					invalidateOnRefresh: true,
+					onUpdate: ({ progress }) => {
+						const index = Math.round(
+							progress * (galleryItems.length - 1),
+						)
+						const text = twoDigits(index + 1)
+						const counter = counterRef.current
+						if (counter && counter.textContent !== text)
+							counter.textContent = text
 					},
-				})
-			}, section)
-		}
+				},
+			})
+		}, section)
 
-		initAnimation()
-
-		return () => {
-			if (ctx) ctx.revert()
-		}
-	}, [scrollDistance])
+		return () => ctx.revert()
+	}, [])
 
 	return (
 		<section ref={sectionRef} className="relative h-screen overflow-hidden">
@@ -155,12 +74,12 @@ export function GallerySection() {
 					{galleryItems.map((item, index) => (
 						<div
 							key={index}
-							className="gallery-slide flex-shrink-0 w-[480px] relative group"
+							className="gallery-slide flex-shrink-0 w-[min(480px,84vw)] relative group"
 						>
 							{/* Main Card */}
 							<div className="relative w-full bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl overflow-hidden transition-all duration-500 hover:border-white/40 hover:shadow-2xl hover:shadow-white/20 hover:bg-white/15">
 								{/* Image Section */}
-								<div className="relative w-full h-[320px] overflow-hidden">
+								<div className="relative w-full h-[min(320px,56vw)] overflow-hidden">
 									<Image
 										src={item.image || '/placeholder.svg'}
 										alt={item.title}
@@ -180,7 +99,7 @@ export function GallerySection() {
 									{/* Slide Number on Image */}
 									<div className="absolute top-6 left-6 z-10">
 										<span className="text-6xl font-bold text-white/10 group-hover:text-white/20 transition-colors">
-											{String(index + 1).padStart(2, '0')}
+											{twoDigits(index + 1)}
 										</span>
 									</div>
 								</div>
@@ -208,8 +127,8 @@ export function GallerySection() {
 			{/* Counter */}
 			<div className="absolute bottom-8 right-8 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-6 py-3">
 				<span className="text-white font-semibold text-sm">
-					{String(activeIndex + 1).padStart(2, '0')} /{' '}
-					{String(galleryItems.length).padStart(2, '0')}
+					<span ref={counterRef}>01</span> /{' '}
+					{twoDigits(galleryItems.length)}
 				</span>
 			</div>
 		</section>
