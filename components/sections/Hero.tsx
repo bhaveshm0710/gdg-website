@@ -146,11 +146,11 @@ export function Hero() {
                 />
 
                 <motion.span
-                    className="relative z-10"
-                    style={{ color: isArcadeHovered ? '#000000' : '#e5e7eb' }}
-                >
-                    Play the Game
-                </motion.span>
+    className="relative z-10"
+    style={{ color: isArcadeHovered ? '#000000' : '#e5e7eb' }}
+>
+    {isArcadeHovered ? 'TO THE ARCADE!' : 'Play the Game'}
+</motion.span>
 
                 <div className="absolute top-0 right-0 w-2 h-2 bg-blue-400/40 z-0" />
                 <div className="absolute bottom-0 left-0 w-2 h-2 bg-blue-400/40 z-0" />
