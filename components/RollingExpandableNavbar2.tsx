@@ -13,7 +13,6 @@ const navItems = [
 	{ label: 'Events', href: '#events' },
 	{ label: 'Team', href: '#team' },
 	{ label: 'Achievements', href: '#achievements' },
-	{ label: 'Arcade', href: '/arcade' },
 	{ label: 'Join Us', href: '/join' },
 	{ label: 'Contact', href: '#contact' },
 ]
