@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import ExpandableNavbar from '@/components/RollingExpandableNavbar2';
-import { ArcadeMachine } from '@/components/ArcadeMachine';
 import { BlackHole } from '@/components/BlackHole';
-import { CtfTeaser } from '@/components/sections/CtfPoster';
+import { LoopVideo } from '@/components/LoopVideo';
 import { scrambleIn } from '@/lib/scramble';
-import { NewsletterBanner } from '@/components/NewsletterBanner';
+import { ArcadeSign, NewsletterSign } from '@/components/Signs';
 import { useOnScreen } from '@/lib/useOnScreen';
 import { COLLEGE } from '@/lib/site';
 
@@ -18,7 +17,7 @@ export function Hero() {
     const gdgRef = useRef<HTMLSpanElement>(null);
     const vitRef = useRef<HTMLSpanElement>(null);
     const taglineRef = useRef<HTMLSpanElement>(null);
-    const videoRef = useRef<HTMLVideoElement>(null);
+    const videoRef = useRef<HTMLDivElement>(null);
     const videoOnScreen = useOnScreen(videoRef, { initial: true });
     const titleRef = useRef<HTMLDivElement>(null);
     const titleOnScreen = useOnScreen(titleRef, { initial: true, rootMargin: '0px' });
@@ -29,14 +28,6 @@ export function Hero() {
             ? '/media/hero-720.mp4'
             : '/media/hero-1080.mp4'
     );
-
-    // Nobody sees the video once it is scrolled away, so stop decoding it
-    useEffect(() => {
-        const video = videoRef.current;
-        if (!video) return;
-        if (videoOnScreen) video.play().catch(() => {});
-        else video.pause();
-    }, [videoOnScreen]);
 
     useEffect(() => {
         const tweens = [
@@ -67,36 +58,32 @@ export function Hero() {
             <ExpandableNavbar showName={titleOnScreen} />
             
             {/* Arcade and newsletter, side by side - top right on laptops. They arrive once the title has
-                settled, and get smaller when it is scrolled away, so they stay clear of the sections below. */}
-            <div data-live={videoOnScreen} data-docked={!titleOnScreen} className="signs top-corner absolute top-6 left-4 lg:left-auto lg:fixed lg:right-3 xl:right-6 z-50 flex items-start gap-3 xl:gap-5">
-                <motion.div
-                    className="-mt-3"
-                    initial={{ opacity: 0, y: -100 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 4.3, duration: 0.6, ease: [0.34, 1.56, 0.64, 1], opacity: { delay: 4.3, duration: 0.1 } }}
-                >
-                    <ArcadeMachine />
-                </motion.div>
-                <motion.div
-                    initial={{ opacity: 0, x: -140, y: -100 }}
-                    animate={{ opacity: 1, x: 0, y: 0 }}
-                    transition={{ delay: 3.8, duration: 0.9, ease: [0.16, 1, 0.3, 1], opacity: { delay: 3.8, duration: 0.1 } }}
-                >
-                    <NewsletterBanner />
-                </motion.div>
+                settled. When it is scrolled away they lose their colour and names. */}
+            <div data-docked={!titleOnScreen} className="signs top-corner absolute top-6 left-3 lg:top-8 lg:left-auto lg:fixed lg:right-11 z-50 flex gap-3">
+                {[ArcadeSign, NewsletterSign].map((Sign, index) => (
+                    <motion.div
+                        key={index}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 3.8 + index * 0.25, duration: 0.8 }}
+                    >
+                        <Sign />
+                    </motion.div>
+                ))}
             </div>
 
             <div className="absolute inset-0 z-0 w-full h-full">
-                <video
-                    ref={videoRef}
-                    src={videoSrc}
-                    poster="/media/hero-poster.jpg"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="w-full h-full object-cover object-center md:object-[20%_center] lg:object-left opacity-70 md:opacity-100"
-                />
+                {/* Nobody sees the video once it is scrolled away, so it stops there */}
+                <div ref={videoRef} className="absolute inset-0 opacity-70 md:opacity-100">
+                    <LoopVideo
+                        src={videoSrc}
+                        still="/media/hero-poster.jpg"
+                        moving="/media/hero-loop.webp"
+                        movingPhone="/media/hero-loop-phone.webp"
+                        play={videoOnScreen}
+                        className="object-center md:object-[20%_center] lg:object-left"
+                    />
+                </div>
 
                 <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/50 to-black md:from-transparent" />
             </div>
@@ -125,8 +112,6 @@ export function Hero() {
                     </p>
                 </div>
             </div>
-
-            <CtfTeaser />
 
             <div className="hidden lg:block absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-white/40 text-sm tracking-wider animate-pulse pointer-events-none">
                 SCROLL TO EXPLORE ↓

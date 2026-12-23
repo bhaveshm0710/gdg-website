@@ -1,17 +1,17 @@
 import { CtfScene } from '@/components/CtfScene'
 import { Paper } from '@/components/pixel'
 import { PageTitle, SpacePage } from '@/components/SpacePage'
-import { CtfButtons, CtfRegister, CtfRounds } from '@/components/sections/CtfPoster'
-import { ctf } from '@/data/ctf'
+import { CtfRegister, CtfRounds, CtfStatus } from '@/components/sections/CtfPoster'
+import { CTF_PAGE, ctf } from '@/data/ctf'
 import { pageMetadata } from '@/lib/pageMetadata'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 const [round1, round2] = ctf.rounds
 
 export const metadata = pageMetadata(
-	'/ctf',
-	'Capture the Flag (CTF) 2027',
-	`National-level CTF by GDG VIT Pune. Round 1 online, ${round1.dates} 2027. Final for the top 20 teams, ${round2.dates}. Web, crypto, forensics, OSINT and more.`,
+	CTF_PAGE,
+	ctf.title,
+	`National-level Capture the Flag (CTF) by GDG VIT Pune. Round 1 online, ${round1.dates} 2027. Final for the top 20 teams, ${round2.dates}. Web, crypto, forensics and more.`,
 	'/media/ctf-share.jpg',
 )
 
@@ -65,7 +65,7 @@ export default function CtfPage() {
 				<div className="grid items-center gap-10 md:grid-cols-[1fr_440px]">
 					<div className="font-print">
 						<p className="text-lg leading-relaxed text-white/85">{ctf.about}</p>
-						<CtfButtons className="mt-7" />
+						<CtfStatus className="mt-7" />
 					</div>
 					<CtfScene />
 				</div>

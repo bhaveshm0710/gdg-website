@@ -5,7 +5,7 @@ Every list on the site comes from one file in `data/`. Edit the file, push, and 
 | To change | Edit |
 | --- | --- |
 | Events, countdown, calendar links, recaps, prizes and ranks | `data/events.ts` |
-| Capture the Flag: dates, topics, the contest's website, team size, venue | `data/ctf.ts` |
+| Requiem CTF 2027: dates, topics, the contest's website, team size, venue | `data/ctf.ts` |
 | Core team | `data/team.ts` |
 | Newsletter issues | `data/newsletters.ts` |
 | Weekly trivia | `data/trivia.ts` |
@@ -29,11 +29,11 @@ Entries marked `sample: true` (or `draft: true` for a newsletter) are never show
 3. Optional patch: run `node scripts/new-patch.mjs`, paste the hash into `data/patches.ts`, and show the QR code at the venue.
 4. Optional projector screen: fill in `public/mission-control.json` and remove `"sample": true`. Open `/mission-control` on the projector. It checks the file every 30 seconds, so a push during the event appears once the site has redeployed.
 
-## Capture the Flag 2027
+## Requiem CTF 2027
 
-Everything is in `data/ctf.ts`. The poster, the `/ctf` page, the intro, the events wheel and the calendar link read it.
+Everything is in `data/ctf.ts`. The poster, the `/requiem` page, the intro, the events wheel and the calendar link read it.
 
-1. **Open registration:** the contest and its registration get their own website on a subdomain. Paste its address into `site`, for example `https://ctf.gdgvitpune.com`. Every "Registration opens soon" turns into "Register your team" and leads there, and the button says "Go to the contest" once round 1 is on. Keep the `/ctf` page: people and Google find the contest there. Let the contest's website link back to it.
+1. **Open registration:** the contest and its registration get their own website on a subdomain. Paste its address into `site`, for example `https://ctf.gdgvitpune.com`. Every "Registration opens soon" goes away and "Register now" leads there, and the button says "Go to the contest" once round 1 is on. Until then, "Register now" on the home page opens the note on `/requiem` that says when it opens. Keep the `/requiem` page: people and Google find the contest there. Let the contest's website link back to it.
 2. **When they are decided:** fill in `teamSize` and `venue`, and set `datesFinal` to `true`. Write the venue with its full address: Google only lists events that take place somewhere, not online ones.
 3. **If a date moves:** change `from`, `to` and `dates` of that round. The picture for link previews, `public/media/ctf-share.jpg`, has the dates written on it, so make a new one too.
 4. Registration closes by itself after the first day of round 1, and the poster leaves the home page after round 2. Then write a `recap` for the event in `data/events.ts`.
@@ -68,10 +68,10 @@ Use a Google Form with name, role, domain, photo, LinkedIn and a one-line intro.
 
 ## Being found on Google
 
-1. After the new version is live, open Google Search Console, choose Sitemaps, and send in `sitemap.xml`. Then use "URL inspection" on the home page and on `/ctf`, and press "Request indexing".
+1. After the new version is live, open Google Search Console, choose Sitemaps, and send in `sitemap.xml`. Then use "URL inspection" on the home page and on `/requiem`, and press "Request indexing".
 2. In Vercel, under Domains, make the step from `gdgvitpune.com` to `www.gdgvitpune.com` permanent (308). It is temporary (307) now.
 3. Ask the college to link to us from vit.edu, and let the old site, gdscvitpune.netlify.app, forward to this one.
-4. Link the page itself in posts, for example `gdgvitpune.com/ctf`, not only the Instagram post.
+4. Link the page itself in posts, for example `gdgvitpune.com/requiem`, not only the Instagram post.
 
 ## Keys
 

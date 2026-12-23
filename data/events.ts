@@ -16,7 +16,7 @@
  * sample            true = placeholder, never shown on the live site.
  */
 
-import { ctf } from '@/data/ctf'
+import { CTF_PAGE, ctf } from '@/data/ctf'
 
 export const CTF_ID = 'ctf-2027'
 
@@ -80,8 +80,8 @@ export const events: Event[] = [
 		experience: '24 HOURS PER ROUND',
 		participants: null,
 		location: 'Online, the final on site',
-		registrationLink: ctf.site || undefined,
-		detailsLink: '/ctf',
+		// no Register button here: the poster on the home page has it
+		detailsLink: CTF_PAGE,
 	},
 	{
 		id: 'flo-state-2026',

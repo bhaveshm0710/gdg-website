@@ -1,5 +1,5 @@
 /**
- * The Capture the Flag contest. The poster on the home page, the /ctf page, the intro, the events
+ * Requiem CTF 2027, our Capture the Flag contest. The poster on the home page, the /requiem page, the intro, the events
  * wheel and the calendar link all read this file, so change a date only here.
  * The poster leaves the home page by itself after the last round.
  *
@@ -11,6 +11,9 @@
  * venue     For example 'New Seminar Hall, VIT Pune, Bibwewadi'. Shown only when filled in, and
  *           Google can then list the final as an event.
  */
+/** The address of its page. The folder with the page has the same name: app/requiem. */
+export const CTF_PAGE = '/requiem'
+
 export type CtfRound = {
 	name: string
 	from: string
@@ -31,9 +34,9 @@ export const ctf: {
 	teamSize?: string
 	venue?: string
 } = {
-	title: 'Capture the Flag',
+	title: 'Requiem CTF 2027',
 	pitch: '24 hours online. Then the best 20 teams meet on site for another 24. Break the code, find the flags, and be faster than everybody else.',
-	about: 'A national-level cyber contest in two rounds. Every challenge hides a secret word, the flag, and your team has to break in and find it.',
+	about: 'A national-level Capture the Flag contest in two rounds. Every challenge hides a secret word, the flag, and your team has to break in and find it.',
 	rounds: [
 		{
 			name: 'Round 1',

@@ -41,7 +41,7 @@ export function PageTitle({
 }) {
 	return (
 		<header className="max-w-5xl mx-auto px-4 mb-10">
-			<h1 className="font-pixel text-6xl sm:text-8xl text-white">{children}</h1>
+			<h1 className="font-pixel text-balance text-6xl sm:text-8xl text-white">{children}</h1>
 			{intro && (
 				<p className="font-print mt-3 text-lg text-white/85 max-w-xl">{intro}</p>
 			)}

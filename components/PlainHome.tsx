@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ctf } from '@/data/ctf'
+import { CTF_PAGE, ctf } from '@/data/ctf'
 import { CHAPTER_PAGE } from '@/data/events'
 import { projects } from '@/data/projects'
 import { DOMAINS, coreTeam } from '@/data/team'
@@ -43,7 +43,7 @@ export function PlainHome() {
 
 			{ctfAhead() && (
 				<>
-					<h2>{ctf.title} (CTF) 2027</h2>
+					<h2>{ctf.title}</h2>
 					<p>{ctf.about}</p>
 					<ul>
 						{ctf.rounds.map((round) => (
@@ -53,8 +53,8 @@ export function PlainHome() {
 							</li>
 						))}
 					</ul>
-					<Link href="/ctf" prefetch={false} tabIndex={-1}>
-						How the contest works
+					<Link href={CTF_PAGE} prefetch={false} tabIndex={-1}>
+						Learn more about {ctf.title}
 					</Link>
 				</>
 			)}

@@ -54,37 +54,17 @@ html {
   50% { transform: scale(1.2); opacity: 0.3; }
 }
 
-/* The newsletter banner: whole-pixel steps, like the rest of the pixel art */
-@keyframes tow-wave {
-  0% { transform: translateY(0); }
-  25% { transform: translateY(-2px); }
-  50% { transform: translateY(0); }
-  75% { transform: translateY(2px); }
+/* The arcade and newsletter signs. 1px is one pixel of the drawing here */
+@keyframes sign-alien {
+  0% { transform: translateX(-1px); }
+  50% { transform: translateX(1px); }
 }
-
-@keyframes tow-flame {
-  0% { opacity: 1; }
-  50% { opacity: 0; }
+@keyframes sign-hover {
+  50% { transform: translateY(-1px); }
 }
-
-/* off the right edge of the screen, then back in from above */
-@keyframes tow-launch {
-  0% { transform: translate(0, 0); animation-timing-function: ease-out; }
-  16% { transform: translate(-10px, 0); animation-timing-function: ease-in; }
-  50% { transform: translate(320px, -16px); animation-timing-function: step-end; }
-  51% { transform: translate(-150px, -120px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  100% { transform: translate(0, 0); }
-}
-
-/* The arcade game is a strip of film: every step shows the next picture */
-@keyframes arc-film {
-  to { transform: translateX(-100%); }
-}
-@keyframes arc-jump {
-  0% { transform: translateY(0); }
-  20% { transform: translateY(4px); }
-  50% { transform: translateY(-14px); }
-  75% { transform: translateY(2px); }
+@keyframes sign-flame {
+  from { opacity: 0.25; }
+  to { opacity: 0.8; }
 }
 @keyframes blink {
   0% { opacity: 1; }
@@ -176,21 +156,18 @@ html {
   75% { transform: translate(1px, 0); }
 }
 
-@keyframes ctf-teaser {
-  from { opacity: 0; transform: translateY(12px); }
-}
-
 @keyframes arcade-timer {
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
 }
 
 /* Windows often shows pages at 125% or 150%. One pixel of the pixel art is 3px, which is then
-   3.75 or 4.5 real pixels and looks uneven. These sizes make it a whole number again. */
-:root { --art: 1; --art-small: 0.6667; }
-@media (min-resolution: 1.2dppx) and (max-resolution: 1.3dppx) { :root { --art: 1.0667; --art-small: 0.8; } }
-@media (min-resolution: 1.45dppx) and (max-resolution: 1.55dppx) { :root { --art: 0.8889; --art-small: 0.6667; } }
-@media (min-resolution: 1.7dppx) and (max-resolution: 1.8dppx) { :root { --art: 0.9524; --art-small: 0.7619; } }
+   3.75 or 4.5 real pixels and looks uneven. These sizes make it a whole number again.
+   --art is for drawings with pixels of 3px, --art-fine for those with 2px. */
+:root { --art: 1; --art-fine: 1; }
+@media (min-resolution: 1.2dppx) and (max-resolution: 1.3dppx) { :root { --art: 1.0667; --art-fine: 1.2; } }
+@media (min-resolution: 1.45dppx) and (max-resolution: 1.55dppx) { :root { --art: 0.8889; } }
+@media (min-resolution: 1.7dppx) and (max-resolution: 1.8dppx) { :root { --art: 0.9524; --art-fine: 1.1429; } }
 
 /* The hero title while its letters scramble, see Hero.tsx */
 .scramble::before {
@@ -210,8 +187,8 @@ html {
   html { scroll-behavior: auto; }
   .orb-breathe { animation: none; opacity: 0.25; }
   .ship-by { display: none; }
-  .tow *, .tow:hover .tow-flight, .arc *, .arc:hover *, .signal *, .hunt-note, .patch-turn,
-  .ctf-scene *, .ctf-teaser, .astronaut, .astronaut-body, .astronaut-flip, .astronaut-wave, .astronaut-hello, .hole-hint, .cockpit-call { animation: none !important; }
+  .sign *, .sign:hover *, .signal *, .hunt-note, .patch-turn,
+  .ctf-scene *, .astronaut, .astronaut-body, .astronaut-flip, .astronaut-wave, .astronaut-hello, .hole-hint, .cockpit-call { animation: none !important; }
 }
 
 @layer utilities {
@@ -348,72 +325,43 @@ html {
     background-size: 100% 4px;
   }
 
-  /* The newsletter banner: one plate per letter, each a beat behind the last */
-  .tow-piece {
-    position: relative;
-    flex: none;
-    width: 15px;
-    margin-right: -1px; /* overlap, so no hairline shows between two pieces */
-    height: 32px;
-    background: #e4e6eb;
-    border-block: 5px solid var(--plate);
-    color: #16161a;
-    font: 24px/22px var(--font-pixel-face), monospace;
-    text-align: center;
-    animation: tow-wave 1.2s step-end infinite;
-    animation-delay: calc(var(--i) * 120ms - 2.4s);
+  /* The arcade and newsletter signs: thin lines and slow, small steps */
+  .signs { transform-origin: top left; transform: scale(var(--art-fine)); }
+  .sign { display: flex; width: 58px; flex-direction: column; align-items: center; outline-offset: 6px; }
+  .sign-glow { color: #ea934e; transition: color 0.3s; }
+  .sign-alien { animation: sign-alien 1.8s step-end infinite; }
+  .sign-letter .sign-art { animation: sign-hover 2.4s step-end infinite; }
+  .sign-flame { animation: sign-flame 0.9s steps(3) infinite alternate; }
+  .sign-label {
+    margin-top: 6px;
+    color: #dfe2e8;
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    transition: color 0.3s, opacity 0.3s;
   }
-  .tow-tail {
-    width: 13px;
-    border-color: #5d616b;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 82%, 34% 82%, 34% 66%, 67% 66%, 67% 34%, 34% 34%, 34% 18%, 0 18%);
-  }
-  .tow-rocket { animation: tow-wave 1.2s step-end infinite; }
-  .tow-flame { animation: tow-flame 260ms step-end infinite; }
-  .tow-launched { position: absolute; inset: 0; opacity: 0; }
-  .tow-idle, .tow-launched { transition: opacity 0s calc(var(--i) * 25ms); }
-
   @media (hover: hover) {
-    .tow:hover .tow-flight { animation: tow-launch 1s both; }
-    .tow:hover .tow-piece { animation-duration: 0.6s; }
-    /* the words change while the banner is off the screen */
-    .tow:hover .tow-idle { opacity: 0; transition-delay: 500ms; }
-    .tow:hover .tow-launched { opacity: 1; transition-delay: 500ms; }
+    .sign:hover .sign-glow { color: #ffa961; }
+    .sign:hover .sign-label { color: #fff; }
+    .sign:hover .sign-alien, .sign:hover .sign-art { animation-duration: 0.8s; }
+    .sign:hover .sign-flame { animation: none; }
   }
-
-  /* Both signs fit in one row on every screen: smaller where the menu or the filters need room */
-  .signs { transform-origin: top left; transform: scale(var(--art)); }
-  @media (max-width: 429px) { .signs { transform: scale(0.8); } }
-  @media (max-width: 359px) { .signs { transform: scale(0.66); } }
-  /* on phones the signs scroll away with the hero, so they stop moving there */
-  @media (max-width: 1023px) {
-    .signs[data-live='false'] * { animation-play-state: paused !important; }
-  }
-  /* on laptops they stay in the corner, and shrink there once the hero title is gone */
+  /* once the title is scrolled away they stand still */
+  .signs[data-docked='true'] .sign:not(:hover) * { animation-play-state: paused; }
+  /* On laptops they stay in the corner. The page is black and white below the black hole, so there
+     the glow turns grey and the names go away. */
   @media (min-width: 1024px) {
-    .signs { transform-origin: top right; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-    .signs[data-docked='true'] { transform: scale(var(--art-small)); }
+    .signs { transform-origin: top right; }
+    .signs[data-docked='true'] .sign:not(:hover, :focus-visible) {
+      .sign-glow { color: #c4c9d2; }
+      .sign-label { opacity: 0; }
+    }
     /* the title fades before it slides under the logo and the signs */
     @supports (animation-timeline: scroll()) {
       .hero-leave { animation: hero-leave linear both; animation-timeline: scroll(root); animation-range: 5vh 45vh; }
       /* the footer has all these links itself, so the logo and the signs make room for it */
       .top-corner { animation: corner-leave linear both; animation-timeline: scroll(root); animation-range: calc(100% - 50vh) calc(100% - 30vh); }
     }
-  }
-  @media (min-width: 1024px) and (max-width: 1279px) {
-    .signs { transform: scale(var(--art-small)); }
-  }
-  .tow, .arc { position: relative; }
-  .tow::after, .arc::after { content: ''; position: absolute; inset: -8px -5px; } /* easier to tap */
-
-  /* The arcade machine: it hovers next to the newsletter, and its game plays itself */
-  .arc-body { animation: tow-wave 1.6s step-end infinite; }
-  .arc-play { opacity: 0; }
-  .arc-film { animation: arc-film 2.6s steps(12) infinite; }
-  @media (hover: hover) {
-    .arc:hover .arc-body { animation: arc-jump 0.7s; }
-    .arc:hover .arc-idle { opacity: 0; }
-    .arc:hover .arc-play { opacity: 1; animation: blink 0.7s step-end infinite; }
   }
 
   /* The black hole pulls the title while it is held */
@@ -465,8 +413,6 @@ html {
     animation: blink 1s step-end infinite;
   }
   .ctf-scene[data-live='false'] * { animation-play-state: paused; }
-  .ctf-teaser { animation: ctf-teaser 0.5s steps(6) 5.2s backwards; }
-  .ctf-teaser:hover { color: #ffa961; }
 
   /* The signal hunt and the astronaut */
   .signal-ghost { opacity: 0; animation: signal-ghost 2.4s step-end infinite; }

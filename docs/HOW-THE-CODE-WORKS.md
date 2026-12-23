@@ -49,7 +49,7 @@ Built into the browser, so no package needed: `IntersectionObserver`, `requestAn
 | `app/` | One folder per page, plus `app/api/` for server code | Next.js requires this |
 | `components/` | The visible pieces | Reused across pages |
 | `components/sections/` | Sections of the home page | Same as the original project |
-| `data/` | Events, Capture the Flag, team, newsletters, trivia, FAQ, projects, games, patches, certificates | The team edits content here without touching the design |
+| `data/` | Events, Requiem CTF, team, newsletters, trivia, FAQ, projects, games, patches, certificates | The team edits content here without touching the design |
 | `lib/` | Helpers with no visuals: dates, scrolling, saving | One place for each rule |
 | `scripts/` | Small programs you run by hand | Making a patch code, sending a notification |
 | `public/` | Images, videos, icons | Served as they are |
@@ -69,12 +69,14 @@ This part changes how the original effects run, not how they look.
 | Hero video, laptop | 23.9 MB | 6.9 MB (`hero-1080.mp4`) |
 | Hero video, phone | 23.9 MB (same file) | 3.1 MB (`hero-720.mp4`) |
 | Intro warp video | 8.8 MB | 4.5 MB (`warp.mp4`) |
-| Intro star background | 4.5 MB GIF | 3.9 MB video (`space-loop.mp4`) |
+| Intro star background, laptop | 4.5 MB GIF | 2.1 MB video (`space-stars.mp4`) |
+| Intro star background, phone | 4.5 MB GIF | 0.6 MB animated picture (`space-loop.webp`) |
 | Cockpit picture | 0.97 MB PNG | 0.70 MB WebP |
 
 - **How:** the videos were compressed again with ffmpeg. Team, gallery and event photos were resized and saved as WebP, which is smaller than PNG or JPG at similar quality.
 - **Why a phone version:** a phone screen cannot show the extra detail of the 1080p file. `Hero.tsx` picks the file with `matchMedia('(max-width: 767px)')`.
-- **Why a poster image:** `poster` shows a still picture until the video starts, so there is no black gap.
+- **Why a poster image:** a still picture shows until the video starts, so there is no black gap.
+- **iPhones in Low Power Mode:** Safari does not start videos by itself there. It puts a play button on top and the picture stands still. `components/LoopVideo.tsx` keeps the video invisible until it really plays. If the browser refuses, it shows an animated picture instead (`hero-loop-phone.webp`, 1 MB, or `hero-loop.webp`, 1.3 MB), because that rule is only for videos. Everyone else still gets the video.
 
 **Result:** a full scroll of the home page downloads 16.7 MB instead of 72.7 MB on a laptop, and 8.9 MB instead of 58.2 MB on a phone.
 
@@ -158,7 +160,7 @@ Animations move things with `transform` and fade them with `opacity`. The graphi
 - The timer is in its own small component, so only four numbers are redrawn each second, not the section.
 - At zero it calls `onDone`, and the section changes to "Happening now".
 - With no event planned, it says so and offers the newsletter instead.
-- While the Capture the Flag is the only thing coming up, this block stays away: the poster above it says the same.
+- While Requiem CTF is the only thing coming up, this block stays away: the poster above it says the same.
 
 ### 5.3 Filters: `Events.tsx`
 
@@ -180,25 +182,16 @@ The list of projects comes from `data/projects.ts`. The monitor below it loads o
 
 Phones had no menu before. `useHideOnScroll()` hides the button while you scroll down and brings it back when you scroll up, so it does not cover headings. The Newsletter button moved to the left on phones to make room.
 
-### 5.8 Newsletter banner: `NewsletterBanner.tsx`
+### 5.8 Arcade and newsletter signs: `Signs.tsx`
 
-An envelope with a rocket engine tows a waving banner, in place of the old button.
+Two small line drawings at the top right: an arcade machine and a letter. They replace the old newsletter button and lead to the games and the newsletter.
 
-- **The colours** of this banner and the arcade machine come from the top of the page: silver like the title, and orange like the glow around the black hole, only for fire and small lights. The first version used our four newsletter colours, which was too colourful next to the black hole. The letters `l`, `m`, `d` (metal) and `f`, `a`, `e` (fire) in `PixelArt.tsx` stand for these colours.
-- **The rocket** is written as rows of letters, one letter per pixel, for example `w` for white. `Pixels` in `PixelArt.tsx` turns each row into SVG rectangles, so there is no image to download.
-- **The wave:** each letter of the banner is its own piece. They all run the same small up-and-down animation, each starting a little after the one before it.
-- **Pointing at it** plays `tow-launch`: it leaves on the right and comes back from above. The words change while it is off the screen.
-- **The link does not move**, only the drawing inside it. If the link flew away, the pointer would lose it and the animation would flicker.
-- It only uses `transform` and `opacity`, and stands still for people who turned on "reduce motion".
-
-### 5.9 Arcade machine: `ArcadeMachine.tsx`
-
-A flying arcade machine next to the newsletter, so one click opens the games.
-
-- The game is a strip of twelve small pictures, like film. The screen is a window that shows one of them, and `steps(12)` moves the strip one picture at a time. That is a single animation the graphics chip does alone. Our first version animated the alien, ship and shot separately, and that cost speed on every frame.
-- Pointing at it makes it jump, and the sign changes to PLAY!
-- `.signs` in `app/globals.css` sets the size of both signs. They are smaller on phones, on small laptops, and everywhere once you scroll past the top, so they do not cover the filters and headings. Near the footer they fade out with the logo, because the footer has the same links.
-- `--art` and `--art-small` correct the size for Windows screens set to 125% or 150%. One pixel of the drawing is then always a whole number of screen pixels, so the edges stay sharp.
+- **The drawings** are text: one letter is one pixel, and `Pixels` turns each colour into one path, so there is no image to download.
+- **They should look like a part of the page.** The lines fade from light to dark silver like the title, and the names under them are small and light grey. The alien and the seal have the warm orange of the ring around the black hole.
+- **Further down** the page is black and white, so there the orange turns grey, the names go away and nothing moves. `Hero.tsx` watches the title with `useOnScreen` and sets `data-docked`; CSS does the rest.
+- **The motion is small:** the alien steps from side to side, and the letter hovers on a flickering engine. All of it moves in steps, so the browser draws only a few new pictures per second. Point at one and it lights up and moves faster.
+- **On phones** they scroll away with the hero.
+- `--art-fine` corrects the size for Windows screens set to 125% or 175%. One pixel of the drawing is then always a whole number of screen pixels, so the lines stay sharp.
 
 ### 5.10 Black hole you can hold: `BlackHole.tsx`
 
@@ -228,15 +221,16 @@ The intro is a picture, so its buttons did nothing. Invisible buttons now lie on
 
 `lib/beep.ts` makes the sounds with the browser's Web Audio. There are no sound files, and it only plays after a click.
 
-### 5.14 Capture the Flag: `CtfPoster.tsx`, `CtfScene.tsx`, `app/ctf/page.tsx`, `data/ctf.ts`
+### 5.14 Requiem CTF 2027: `CtfPoster.tsx`, `CtfScene.tsx`, `app/requiem/page.tsx`, `data/ctf.ts`
 
+- The home page only has the name, one paragraph and two buttons: Register now and Learn more. Everything else is on `/requiem`. The old address `/ctf` leads there too, see `next.config.ts`.
 - `data/ctf.ts` holds the dates, the texts and the address of the contest's website. All other places read it, so they can never disagree.
 - The picture is drawn by code, like the signs. `PLANET` is a curve with circuit lines on it. `FLAG` is one flag drawn six times, each time with its columns moved a little further along a sine wave. CSS shows the six pictures one after another, like a film.
 - The falling 0 and 1 only move with `transform`, and everything stops when the screen is out of sight (`useOnScreen`).
 - `roundStatus()` counts the days. The page is built once and read weeks later, so `useInBrowser()` waits for the visitor's clock.
-- `topics` is the list of challenge types on the `/ctf` page. While `datesFinal` is `false`, a line under the rounds says that the dates are tentative.
+- `topics` is the list of challenge types on the `/requiem` page. While `datesFinal` is `false`, a line under the rounds says that the dates are tentative.
 - The contest and its registration will run on their own subdomain. `site` in `data/ctf.ts` is its address: empty means "Registration opens soon", filled in means every button leads there. During the contest thousands of people then use that server and not ours.
-- "Invite your team" opens WhatsApp with a ready message. The link shows `public/media/ctf-share.jpg` as its picture.
+- Somebody who shares the link sees `public/media/ctf-share.jpg` as its picture.
 
 ---
 
@@ -421,4 +415,4 @@ Search engine optimisation (SEO) means: search engines can read the site, know w
 
 **How was it tested?** 43 automatic checks in a real Chrome browser: playing the games, checking certificates, using the chat, menu and links. Screenshots on laptop and phone size were compared with the original. It has not been tested on a real phone yet.
 
-**What is not finished?** Firebase keys for notifications, a Gemini key for AI answers, the registration form of the Capture the Flag and the team's details.
+**What is not finished?** Firebase keys for notifications, a Gemini key for AI answers, the registration website of Requiem CTF and the team's details.

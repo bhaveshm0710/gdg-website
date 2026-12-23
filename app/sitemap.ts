@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next'
+import { CTF_PAGE } from '@/data/ctf'
 import { newsletters } from '@/data/newsletters'
 import { SITE_URL } from '@/lib/site'
 
 const pages = [
 	'',
-	'/ctf',
+	CTF_PAGE,
 	'/arcade',
 	'/newsletter',
 	'/join',

@@ -1,7 +1,9 @@
+/* eslint-disable @next/next/no-img-element */
 'use client'
 import Image from 'next/image'
 import React, { useState } from 'react'
 import { CockpitButtons } from '@/components/CockpitButtons'
+import { LoopVideo } from '@/components/LoopVideo'
 import { WarmUp } from '@/components/WarmUp'
 import { launchesIn, nextEvent } from '@/lib/events'
 
@@ -15,19 +17,27 @@ interface SpaceLoaderProps {
 // the site opens anyway instead of leaving people stuck on a black screen.
 const WARP_TIMEOUT_MS = 7500
 
-const SpaceBackground = () => (
-	<video
-		src="/media/space-loop.mp4"
-		poster="/media/space-poster.jpg"
-		autoPlay
-		loop
-		muted
-		playsInline
-		aria-hidden="true"
-		className="w-full h-full object-cover"
-		style={{ imageRendering: 'pixelated' }}
-	/>
-)
+// Phones get the stars as an animated picture: it is much smaller than the video, and it also
+// moves on an iPhone in Low Power Mode. Laptops start with the still picture.
+const SpaceBackground = ({ laptop }: { laptop: boolean }) =>
+	laptop ? (
+		<LoopVideo
+			src="/media/space-stars.mp4"
+			still="/media/space-poster.jpg"
+			moving="/media/space-loop.webp"
+			style={{ imageRendering: 'pixelated' }}
+		/>
+	) : (
+		<picture>
+			<source media="(max-width: 768px)" srcSet="/media/space-loop.webp" />
+			<img
+				src="/media/space-poster.jpg"
+				alt=""
+				className="absolute inset-0 h-full w-full object-cover"
+				style={{ imageRendering: 'pixelated' }}
+			/>
+		</picture>
+	)
 
 const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 	const [showVideo, setShowVideo] = useState(false)
@@ -116,7 +126,7 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 				{/* Space background - shows until the warp video plays */}
 				{!videoPlaying && (
 					<div className="absolute inset-0 z-0">
-						<SpaceBackground />
+						<SpaceBackground laptop={isMobile === false} />
 					</div>
 				)}
 

@@ -3,22 +3,18 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { CtfScene } from '@/components/CtfScene'
-import { NotifyButton } from '@/components/NotifyButton'
-import { Pixels } from '@/components/PixelArt'
-import { ctf } from '@/data/ctf'
-import {
-	ctfAhead,
-	inviteLink,
-	registrationClosed,
-	roundStatus,
-} from '@/lib/ctf'
-import { notificationsConfigured } from '@/lib/notify'
+import { CTF_PAGE, ctf } from '@/data/ctf'
+import { ctfAhead, registrationClosed, roundStatus } from '@/lib/ctf'
 import { scrambleIn } from '@/lib/scramble'
 import { useInBrowser } from '@/lib/useInBrowser'
 
-/** The big announcement on the home page. It is gone once the contest is over. */
+/**
+ * The announcement on the home page: the name, one paragraph and two buttons. Everything else is on
+ * the page of the contest. It is gone once the contest is over.
+ */
 export function CtfPoster() {
 	const [ahead] = useState(() => ctfAhead())
+	const [closed] = useState(() => registrationClosed())
 	const titleRef = useRef<HTMLSpanElement>(null)
 
 	// The title is decoded when it comes on the screen, like the one at the top of the page
@@ -50,37 +46,44 @@ export function CtfPoster() {
 
 	return (
 		<section id="ctf" className="relative px-4 pt-20 pb-4 lg:pt-28">
-			<div className="mx-auto max-w-6xl">
-				<div className="grid items-center gap-10 lg:grid-cols-[1fr_520px] lg:gap-14">
-					<div>
-						<h2 className="font-pixel relative text-7xl leading-[0.85] text-white sm:text-8xl xl:text-9xl">
-							{/* keeps the room for the title while its letters change */}
-							<span className="text-transparent">{ctf.title}</span>
-							<span
-								ref={titleRef}
-								aria-hidden="true"
-								className="scramble absolute inset-0"
-							/>
-						</h2>
-						<p className="font-print mt-6 max-w-lg text-lg leading-relaxed text-white/85">
-							{ctf.pitch}
-						</p>
-						<CtfButtons className="mt-7">
-							<Link href="/ctf" className="px px-metal">
-								How it works
-							</Link>
-						</CtfButtons>
+			<div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1fr_520px] lg:gap-14">
+				<div>
+					<h2 className="font-pixel relative text-balance text-7xl leading-[0.85] text-white sm:text-8xl xl:text-9xl">
+						{/* keeps the room for the title while its letters change */}
+						<span className="text-transparent">{ctf.title}</span>
+						<span
+							ref={titleRef}
+							aria-hidden="true"
+							className="scramble absolute inset-0"
+						/>
+					</h2>
+					<p className="font-print mt-6 max-w-lg text-lg leading-relaxed text-white/85">
+						{ctf.pitch}
+					</p>
+					<div className="mt-7 flex flex-wrap gap-3">
+						{ctf.site ? (
+							<CtfSiteLink label={closed ? 'Go to the contest' : 'Register now'} />
+						) : (
+							!closed && (
+								// until the contest has its website, this says when registration opens
+								<Link href={`${CTF_PAGE}#register`} className="px !text-3xl">
+									Register now
+								</Link>
+							)
+						)}
+						<Link href={CTF_PAGE} className="px px-metal !text-3xl">
+							Learn more
+						</Link>
 					</div>
-					<CtfScene />
 				</div>
-				<CtfRounds className="mt-10" />
+				<CtfScene />
 			</div>
 		</section>
 	)
 }
 
 /** Leads to the contest's own website: to register before the contest, to play during it. */
-function CtfSiteLink({ closed }: { closed: boolean }) {
+function CtfSiteLink({ label }: { label: string }) {
 	return (
 		<a
 			href={ctf.site}
@@ -88,50 +91,27 @@ function CtfSiteLink({ closed }: { closed: boolean }) {
 			rel="noopener noreferrer"
 			className="px !text-3xl"
 		>
-			{closed ? 'Go to the contest' : 'Register your team'}
+			{label}
 		</a>
 	)
 }
 
-/** Register (or the note that it opens soon), and the invitation for team mates. */
-export function CtfButtons({
-	className,
-	children,
-}: {
-	className?: string
-	children?: React.ReactNode
-}) {
+/** The top of the /requiem page: the way to the contest, or the note that registration opens soon. */
+export function CtfStatus({ className }: { className?: string }) {
 	const closed = useInBrowser() && registrationClosed()
 
 	return (
 		<div className={className}>
 			{(closed || !ctf.site) && (
-				<p className="font-pixel mb-3 text-3xl text-[#ee8a3c]">
+				<p className="font-pixel text-3xl text-[#ee8a3c]">
 					{closed ? 'Registration is closed' : 'Registration opens soon'}
 				</p>
 			)}
-			<div className="flex flex-wrap gap-3">
-				{ctf.site ? (
-					<CtfSiteLink closed={closed} />
-				) : closed ? null : notificationsConfigured ? (
-					<NotifyButton className="px" />
-				) : (
-					<Link href="/newsletter#newsletter" className="px">
-						Tell me when it opens
-					</Link>
-				)}
-				{!closed && (
-					<a
-						href={inviteLink}
-						target="_blank"
-						rel="noopener noreferrer"
-						className="px px-white"
-					>
-						Invite your team
-					</a>
-				)}
-				{children}
-			</div>
+			{ctf.site && (
+				<p className={closed ? 'mt-3' : undefined}>
+					<CtfSiteLink label={closed ? 'Go to the contest' : 'Register now'} />
+				</p>
+			)}
 		</div>
 	)
 }
@@ -170,7 +150,7 @@ export function CtfRounds({ className }: { className?: string }) {
 	)
 }
 
-/** The end of the /ctf page: the way to the contest's website, or where to hear about it. */
+/** The end of the /requiem page: the way to the contest's website, or where to hear about it. */
 export function CtfRegister() {
 	const closed = useInBrowser() && registrationClosed()
 
@@ -203,7 +183,7 @@ export function CtfRegister() {
 			</p>
 			{ctf.site && (
 				<p className="mt-7">
-					<CtfSiteLink closed={closed} />
+					<CtfSiteLink label={closed ? 'Go to the contest' : 'Register now'} />
 				</p>
 			)}
 		</section>
@@ -218,30 +198,3 @@ const Instagram = () => (
 		@gdg.vitpune
 	</a>
 )
-
-/** The line at the bottom of the hero that points to the poster. */
-export function CtfTeaser() {
-	const [ahead] = useState(() => ctfAhead())
-	if (!ahead) return null
-	return (
-		<a
-			href="#ctf"
-			className="ctf-teaser font-pixel absolute inset-x-0 bottom-28 z-20 mx-auto flex w-fit items-center gap-3 px-3 py-2 text-2xl leading-none text-white lg:bottom-16"
-		>
-			<svg
-				aria-hidden="true"
-				viewBox="0 0 8 7"
-				width={24}
-				height={21}
-				shapeRendering="crispEdges"
-			>
-				<Pixels rows={SMALL_FLAG} />
-			</svg>
-			<span>
-				{ctf.title}, {ctf.rounds[0].dates.replace(/ to \d+/, '')}
-			</span>
-		</a>
-	)
-}
-
-const SMALL_FLAG = ['laaaaa..', 'laakaaaa', 'laaaaaaa', 'l..aaaaa', 'l.......', 'l.......', 'l.......']
