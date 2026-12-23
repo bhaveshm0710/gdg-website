@@ -1,5 +1,5 @@
 import { faq } from '@/data/faq'
-import { DOMAINS, coreTeam } from '@/data/team'
+import { fullRole, teamMembers } from '@/data/team'
 import { newsletters } from '@/data/newsletters'
 import { SITE_URL } from '@/lib/site'
 import { eventDate, pastEvents, upcomingEvents } from '@/lib/events'
@@ -19,7 +19,7 @@ export function siteFacts(): string {
 	return [
 		events('Upcoming events', upcomingEvents()),
 		events('Past events', pastEvents()),
-		`Core team ${coreTeam.term}:\n${coreTeam.members.map((m) => `- ${m.name}: ${m.role}, ${DOMAINS[m.domain]}`).join('\n')}`,
+		`Core team:\n${teamMembers.map((m) => `- ${m.name}: ${fullRole(m)}`).join('\n')}`,
 		`Newsletter editions: ${newsletters
 			.filter((n) => !n.draft)
 			.map((n) => `${n.edition} "${n.title}" (${n.date})`)
@@ -61,13 +61,13 @@ export function answerFromSite(question: string): string {
 	if (event)
 		return `${event.title}, ${eventDate(event)}, ${event.location}. ${[event.description, ...(event.highlights?.map((line) => `${line}.`) ?? [])].join(' ')}`
 
-	const person = coreTeam.members.find((m) =>
+	const person = teamMembers.find((m) =>
 		words(m.name).some((word) => asked.includes(word)),
 	)
 	if (person)
-		return `${person.name}: ${person.role}, ${DOMAINS[person.domain]}, core team ${coreTeam.term}.`
+		return `${person.name}: ${fullRole(person)}, core team.`
 	if (has('organizer', 'organiser', 'lead', 'leads', 'head', 'runs'))
-		return `The ${coreTeam.term} team: ${coreTeam.members.map((m) => `${m.name} (${m.role})`).join(', ')}.`
+		return `Our team: ${teamMembers.map((m) => `${m.name} (${fullRole(m)})`).join(', ')}.`
 
 	const best = faq
 		.map((item) => ({

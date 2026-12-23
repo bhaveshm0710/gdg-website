@@ -17,6 +17,10 @@ interface SpaceLoaderProps {
 // the site opens anyway instead of leaving people stuck on a black screen.
 const WARP_TIMEOUT_MS = 7500
 
+// Two taps count as a double tap when they are this close in time and place
+const DOUBLE_TAP_MS = 450
+const DOUBLE_TAP_PX = 60
+
 // Phones get the stars as an animated picture: it is much smaller than the video, and it also
 // moves on an iPhone in Low Power Mode. Laptops start with the still picture.
 const SpaceBackground = ({ laptop }: { laptop: boolean }) =>
@@ -42,7 +46,8 @@ const SpaceBackground = ({ laptop }: { laptop: boolean }) =>
 const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 	const [showVideo, setShowVideo] = useState(false)
 	const [videoPlaying, setVideoPlaying] = useState(false)
-	const [fadeOut, setFadeOut] = useState(false)
+	// How long the fade to the site takes, 0 while the intro is still on
+	const [fadeMs, setFadeMs] = useState(0)
 	const [reply, setReply] = useState('AWAITING CONFIRMATION...')
 	// null until the browser has measured the screen
 	const [isMobile, setIsMobile] = useState<boolean | null>(null)
@@ -50,25 +55,58 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 	const mission = isMobile === null ? undefined : nextEvent()
 	const progressRef = React.useRef<HTMLDivElement | null>(null)
 	const warpRef = React.useRef<HTMLVideoElement | null>(null)
+	const startRef = React.useRef<HTMLButtonElement | null>(null)
 	const finishedRef = React.useRef(false)
+	const lastTapRef = React.useRef({ time: -Infinity, x: 0, y: 0 })
 	const onCompleteRef = React.useRef(onComplete)
 
 	React.useEffect(() => {
 		onCompleteRef.current = onComplete
 	})
 
-	const handleVideoEnd = React.useCallback(() => {
+	// Every way out of the intro ends here, so the site opens only once
+	const finish = React.useCallback((ms: number) => {
 		if (finishedRef.current) return
 		finishedRef.current = true
-		setFadeOut(true)
-		setTimeout(() => onCompleteRef.current?.(), 1000) // Wait for fade out animation
+		setFadeMs(ms)
+		setTimeout(() => onCompleteRef.current?.(), ms)
 	}, [])
+	const handleVideoEnd = React.useCallback(() => finish(1000), [finish])
+	const skip = React.useCallback(() => {
+		warpRef.current?.pause()
+		finish(350)
+	}, [finish])
 
 	const handleMissionStart = () => {
 		setShowVideo(true)
 		// The video has been loading since the briefing appeared
 		warpRef.current?.play().catch(handleVideoEnd)
 	}
+
+	// Our own double tap: iPhones do not always report a double click
+	const handleTap = (e: React.PointerEvent) => {
+		if ((e.target as Element).closest('button, a')) return
+		const last = lastTapRef.current
+		lastTapRef.current = { time: e.timeStamp, x: e.clientX, y: e.clientY }
+		if (
+			e.timeStamp - last.time < DOUBLE_TAP_MS &&
+			Math.hypot(e.clientX - last.x, e.clientY - last.y) < DOUBLE_TAP_PX
+		)
+			skip()
+	}
+
+	// Laptop keys: Enter starts the warp, Esc goes straight to the site
+	React.useEffect(() => {
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === 'Escape') return skip()
+			if (e.key !== 'Enter' || isMobile || showVideo) return
+			// a button that is selected answers to Enter by itself
+			if (e.target instanceof Element && e.target.closest('button, a')) return
+			startRef.current?.click()
+		}
+		window.addEventListener('keydown', onKey)
+		return () => window.removeEventListener('keydown', onKey)
+	}, [skip, isMobile, showVideo])
 
 	React.useEffect(() => {
 		if (!showVideo) return
@@ -99,16 +137,16 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 			})
 		}
 
-		const t = setTimeout(() => {
-			setFadeOut(true)
-			setTimeout(() => onCompleteRef.current?.(), 300)
-		}, duration)
+		const t = setTimeout(() => finish(300), duration)
 
 		return () => clearTimeout(t)
-	}, [isMobile, duration])
+	}, [isMobile, duration, finish])
 
 	return (
-		<div className="intro fixed inset-0 overflow-hidden bg-black">
+		<div
+			className="intro fixed inset-0 touch-manipulation select-none overflow-hidden bg-black"
+			onPointerUp={handleTap}
+		>
 			<link
 				rel="preload"
 				as="image"
@@ -117,11 +155,12 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 			/>
 			{/* Gets the effects of the home page ready. It waits while the warp video plays, and does
 			    what is left while the screen fades to black. */}
-			<WarmUp paused={showVideo && !fadeOut} />
+			<WarmUp paused={showVideo && !fadeMs} />
 			<div
-				className={`absolute inset-0 transition-opacity duration-700 ${
-					fadeOut ? 'opacity-0' : 'opacity-100'
+				className={`absolute inset-0 transition-opacity ${
+					fadeMs ? 'opacity-0' : 'opacity-100'
 				}`}
+				style={{ transitionDuration: `${fadeMs * 0.7}ms` }}
 			>
 				{/* Space background - shows until the warp video plays */}
 				{!videoPlaying && (
@@ -162,6 +201,13 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 										LAUNCHES {launchesIn(mission)}
 									</div>
 								)}
+								<button
+									type="button"
+									onClick={skip}
+									className="font-cockpit pointer-events-auto mt-6 min-h-11 px-4 text-[10px] text-white"
+								>
+									DOUBLE TAP TO SKIP
+								</button>
 							</div>
 						</div>
 
@@ -205,137 +251,81 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 						{/* CRT Scanline Effect */}
 						<div className="absolute inset-0 z-15 pointer-events-none scanlines"></div>
 
-						{/* Content Layer */}
-						<div className="absolute inset-0 z-20 hidden min-[769px]:flex items-center justify-center">
-							<div className="relative w-[800px] h-[450px] flex items-center justify-center translate-y-35">
-								{!showVideo ? (
-									/* Mission Briefing Terminal */
-									<div className="w-full h-full flex flex-col items-start justify-center px-40 space-y-4">
-										<div className="terminal-text text-[#a9c7a9] text-[8px] leading-relaxed">
-											<div className="mb-4">
-												<span className="text-[#a9c7a9]">
-													{'>'}
-												</span>{' '}
-												INITIALIZING MISSION PROTOCOL...
-											</div>
-											<div className="mb-4">
-												<span className="text-[#a9c7a9]">
-													{'>'}
-												</span>{' '}
-												COORDINATES LOCKED
-											</div>
-											<div className="mb-8">
-												<span className="text-[#a9c7a9]">
-													{'>'}
-												</span>{' '}
-												DESTINATION: EVENT HORIZON
-											</div>
-
-											<div className="mb-6 pl-4 border-l-2 border-[#a9c7a9] text-[8px]">
-												<p className="mb-3">
-													MISSION BRIEFING:
-												</p>
-												<p className="mb-3">
-													You are about to embark on a
-													journey to the most
-												</p>
-												<p className="mb-3">
-													mysterious phenomenon in the
-													known universe - a
-												</p>
-												<p className="mb-3">
-													supermassive black hole.
-													Beyond the event horizon,
-												</p>
-												<p className="mb-3">
-													the laws of physics as we
-													know them cease to exist.
-												</p>
-												<p className="mb-3">
-													Time dilates. Space warps.
-													Reality bends.
-												</p>
-												<p>
-													There is no return from this
-													voyage.
-												</p>
-											</div>
-
-											{mission && (
-												<div className="mb-3 text-[8px]">
-													<span className="text-[#a9c7a9]">
-														{'>'}
-													</span>{' '}
-													NEXT MISSION:{' '}
-													{mission.title.toUpperCase()},
-													LAUNCHES {launchesIn(mission)}
-												</div>
-											)}
-
-											<div className="mb-3 text-[8px]">
-												<span className="text-[#a9c7a9]">
-													{'>'}
-												</span>{' '}
-												<span aria-live="polite">{reply}</span>
-											</div>
-										</div>
-
-										{/* Game-style Option */}
-										<div className="w-full flex items-center space-x-3 pl-4">
-											<span className="terminal-text text-[#a9c7a9] text-sm">
-												{'>'}
-											</span>
-											<button
-												onClick={handleMissionStart}
-												className="terminal-text text-[#a9c7a9] text-[8px] bg-transparent border-2 border-[#a9c7a9] px-6 py-2 hover:bg-[#a9c7a9] hover:text-black transition-all duration-200 cursor-pointer uppercase tracking-wider"
-											>
-												[ LET&apos;S GO ]
-											</button>
-											{mission?.registrationLink && (
-												<a
-													href={mission.registrationLink}
-													target="_blank"
-													rel="noopener noreferrer"
-													className="terminal-text text-[#a9c7a9] text-[8px] bg-transparent border-2 border-[#a9c7a9] px-6 py-2 hover:bg-[#a9c7a9] hover:text-black transition-all duration-200 cursor-pointer uppercase tracking-wider"
-												>
-													[ REGISTER ]
-												</a>
-											)}
-										</div>
-									</div>
+						{/* The words on the monitor. They are measured in parts of the cockpit picture,
+						    so they fit on the monitor in every window. */}
+						<div className="cockpit-controls pointer-events-none absolute left-1/2 top-1/2 z-20 hidden min-[769px]:block">
+							<div className="cockpit-words terminal-text absolute left-[33.5%] top-[42.5%] text-[#a9c7a9]">
+								{showVideo ? (
+									<>
+										<p>&gt; MISSION INITIATED...</p>
+										<p>&gt; ENTERING WARP DRIVE</p>
+										<p>&gt; APPROACHING EVENT HORIZON...</p>
+										<p className="animate-pulse">&gt; SYSTEMS NOMINAL</p>
+									</>
 								) : (
-									/* Status Text During Video */
-									<div className="w-full h-full flex flex-col items-start justify-center px-40">
-										<div className="terminal-text text-[#a9c7a9] text-[8px] leading-relaxed">
-											<div className="mb-4">
-												<span className="text-[#a9c7a9]">
-													{'>'}
-												</span>{' '}
-												MISSION INITIATED...
-											</div>
-											<div className="mb-4">
-												<span className="text-[#a9c7a9]">
-													{'>'}
-												</span>{' '}
-												ENTERING WARP DRIVE
-											</div>
-											<div className="mb-4">
-												<span className="text-[#a9c7a9]">
-													{'>'}
-												</span>{' '}
-												APPROACHING EVENT HORIZON...
-											</div>
-											<div className="mb-4 animate-pulse">
-												<span className="text-[#a9c7a9]">
-													{'>'}
-												</span>{' '}
-												SYSTEMS NOMINAL
-											</div>
+									<>
+										<p>&gt; INITIALIZING MISSION PROTOCOL...</p>
+										<p>&gt; COORDINATES LOCKED</p>
+										<p>&gt; DESTINATION: EVENT HORIZON</p>
+										<div className="my-[1.6em] border-l-2 border-[#a9c7a9] pl-[1.5em]">
+											<p>MISSION BRIEFING:</p>
+											<p>You are about to embark on a journey to the most</p>
+											<p>mysterious phenomenon in the known universe - a</p>
+											<p>supermassive black hole. Beyond the event horizon,</p>
+											<p>the laws of physics as we know them cease to exist.</p>
+											<p>Time dilates. Space warps. Reality bends.</p>
+											<p>There is no return from this voyage.</p>
 										</div>
-									</div>
+										{mission && (
+											<p>
+												&gt; NEXT MISSION: {mission.title.toUpperCase()},{' '}
+												LAUNCHES {launchesIn(mission)}
+											</p>
+										)}
+										<p>
+											&gt; <span aria-live="polite">{reply}</span>
+										</p>
+									</>
 								)}
 							</div>
 						</div>
+
+						{/* The start button: on the windshield, between the top of the window and the
+						    monitor, so it is on screen in every window */}
+						{!showVideo && (
+							<div className="cockpit-window pointer-events-none absolute inset-x-0 top-0 z-[22] hidden flex-col items-center justify-center gap-[1.4vh] min-[769px]:flex">
+								<div className="flex items-center gap-4">
+									<button
+										ref={startRef}
+										type="button"
+										onClick={handleMissionStart}
+										className="start-button terminal-text pointer-events-auto cursor-pointer border-[3px] border-[#a9c7a9] bg-[#0b170d]/85 px-[2em] py-[1.1em] text-[#d5ecd0] hover:bg-[#a9c7a9] hover:text-black hover:[text-shadow:none] focus-visible:bg-[#a9c7a9] focus-visible:text-black"
+									>
+										LET&apos;S GO
+									</button>
+									{mission?.registrationLink && (
+										<a
+											href={mission.registrationLink}
+											target="_blank"
+											rel="noopener noreferrer"
+											className="start-button terminal-text pointer-events-auto border-[3px] border-[#a9c7a9] bg-[#0b170d]/85 px-[1.4em] py-[1.1em] text-[#a9c7a9] hover:bg-[#a9c7a9] hover:text-black"
+										>
+											REGISTER
+										</a>
+									)}
+								</div>
+								<p className="terminal-text text-[9px] text-[#a9c7a9]">OR PRESS ENTER</p>
+							</div>
+						)}
+
+						{/* Stays during the warp, so that can be skipped too */}
+						<button
+							type="button"
+							onClick={skip}
+							className="terminal-text absolute right-[9vw] top-4 z-[23] hidden min-h-11 cursor-pointer border-2 border-[#a9c7a9]/60 bg-[#0b170d]/85 px-4 text-[9px] text-[#a9c7a9] hover:border-[#a9c7a9] hover:bg-[#a9c7a9] hover:text-black min-[769px]:block"
+						>
+							SKIP [ESC]
+						</button>
 
 						{isMobile === false && !showVideo && (
 							<CockpitButtons onSay={setReply} />

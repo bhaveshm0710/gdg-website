@@ -217,7 +217,7 @@ export function Footer({ isNewsletterPage = false }: { isNewsletterPage?: boolea
 				whileInView={{ opacity: 1, y: 0 }}
 				transition={{ duration: 1, delay: 0.3 }}
 			>
-				<div className="w-full overflow-hidden pointer-events-none h-65 mask-b-from-30% z-[2]">
+				<div className="w-full overflow-hidden pointer-events-none h-65 mask-[url(/media/fade-out.png)] mask-size-[100%_100%] z-[2]">
 					<img
 						className="h-[16rem] lg:hidden relative -bottom-[0.1rem] opacity-20 select-none mx-auto"
 						src="/gdg.png"

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { faq, recruitmentSteps } from '@/data/faq'
-import { DOMAINS, coreTeam, groupByDomain } from '@/data/team'
+import { DOMAINS, groupByDomain, teamMembers } from '@/data/team'
 import { eventDate, launchesIn, pastEvents, upcomingEvents } from '@/lib/events'
 import { lockScroll, unlockScroll } from '@/lib/smoothScroll'
 
@@ -57,7 +57,7 @@ function run(line: string): Reply {
 		}
 		case 'team':
 			return {
-				text: `CORE TEAM ${coreTeam.term}\n${groupByDomain(coreTeam.members)
+				text: `CORE TEAM\n${groupByDomain(teamMembers)
 					.map(
 						(g) =>
 							`\n${DOMAINS[g.domain]}\n${g.members.map((m) => `  ${m.name.padEnd(22)}${m.role}`).join('\n')}`,

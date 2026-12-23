@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { CTF_PAGE, ctf } from '@/data/ctf'
 import { CHAPTER_PAGE } from '@/data/events'
-import { DOMAINS, coreTeam } from '@/data/team'
+import { fullRole, teamMembers } from '@/data/team'
 import { newsletters } from '@/data/newsletters'
 import { ctfAhead } from '@/lib/ctf'
 import { eventDate, wheelEvents } from '@/lib/events'
@@ -75,11 +75,10 @@ export function PlainHome() {
 			</ul>
 
 			<h2>Meet Our Team</h2>
-			<h3>Core Team {coreTeam.term}</h3>
 			<ul>
-				{coreTeam.members.map((member) => (
+				{teamMembers.map((member) => (
 					<li key={member.name}>
-						{member.name}, {member.role}, {DOMAINS[member.domain]}
+						{member.name}, {fullRole(member)}
 					</li>
 				))}
 			</ul>

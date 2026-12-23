@@ -85,7 +85,7 @@ export function Hero() {
                     />
                 </div>
 
-                <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/50 to-black md:from-transparent" />
+                <div className="absolute inset-0 bg-linear-to-r/srgb from-black/60 via-black/50 to-black md:from-transparent" />
             </div>
 
             <BlackHole />
@@ -97,7 +97,7 @@ export function Hero() {
                         <span
                             ref={gdgRef}
                             aria-hidden="true"
-                            className="scramble bg-clip-text text-transparent bg-gradient-to-br from-gray-100 to-gray-500"
+                            className="scramble bg-clip-text text-transparent bg-linear-to-br/srgb from-gray-100 to-gray-500"
                         />
                     </h1>
 

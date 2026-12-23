@@ -43,11 +43,12 @@ const CHAPTER_EVENT =
 	'https://gdg.community.dev/events/details/google-gdg-on-campus-vishwakarma-institute-of-technology-pune-india-presents-'
 
 // Cloudinary sends each photo already resized and compressed. fl_strip_profile leaves out the
-// colour profile some phones add, which costs the graphics chip an extra step while scrolling.
-export const photo = (path: string) =>
-	`https://res.cloudinary.com/da62knsgf/image/upload/f_auto,fl_strip_profile,q_auto,w_1000/${path}`
+// colour profile some phones add, and f_webp makes them all the same kind of file. Every other
+// kind costs the graphics chip an extra step while scrolling.
+export const photo = (path: string, size = 'w_1000') =>
+	`https://res.cloudinary.com/da62knsgf/image/upload/f_webp,fl_strip_profile,q_auto,${size}/${path}`
 export const chapterPhoto = (id: string, size = 'w_960,h_640') =>
-	`https://res.cloudinary.com/startup-grind/image/upload/c_fill,${size},f_auto,g_center,q_auto/v1/gcs/platform-data-goog/events/${id}`
+	`https://res.cloudinary.com/startup-grind/image/upload/c_fill,${size},f_webp,g_center,q_auto/v1/gcs/platform-data-goog/events/${id}`
 
 export const events: Event[] = [
 	{
@@ -179,53 +180,6 @@ export const events: Event[] = [
 		image: photo('v1768413469/_DSC8867_vg06rd.jpg'),
 		experience: '2 DAYS',
 		participants: '300+',
-		location: '1325-1328 Bibwewadi Campus',
-		detailsLink: CHAPTER_PAGE,
-	},
-	{
-		id: 'web-blitz-2024',
-		title: 'Web Blitz',
-		subtitle: 'Hands-on web development workshop',
-		start: '2024-04-12T00:00:00+05:30',
-		end: '2024-04-14T23:59:00+05:30',
-		description:
-			'A hands-on web development workshop focused on HTML, CSS, JavaScript, React basics, and modern web practices to kickstart students’ web development journey.',
-		image: photo(
-			'v1768413930/456229527_1012838817053932_2658903234004751981_n_oqauhz.jpg',
-		),
-		experience: '3 DAYS',
-		participants: '700+',
-		location: '1325-1328 Bibwewadi Campus',
-		detailsLink: CHAPTER_PAGE,
-	},
-	{
-		id: 'tensor-fiesta-2024',
-		title: 'Tensor Fiesta',
-		subtitle: 'AI and ML hackathon',
-		start: '2024-02-20T14:00:00+05:30',
-		end: '2024-02-25T14:30:00+05:30',
-		description:
-			'A hackathon on artificial intelligence and machine learning, with one track on text analysis and one on contract analysis.',
-		highlights: ['₹25K+ prize pool'],
-		image: '/achievements/tensorfiesta.webp',
-		experience: '5 DAYS',
-		participants: '200',
-		location: 'Room 1328 and online',
-		detailsLink: CHAPTER_PAGE,
-	},
-	{
-		id: 'flutter-forge-2024',
-		title: 'Flutter Forge',
-		subtitle: 'Flutter workshop',
-		start: '2024-03-16T00:00:00+05:30',
-		end: '2024-03-16T23:59:00+05:30',
-		description:
-			'An immersive Flutter workshop introducing cross-platform app development, UI building, Firebase integration, and real-world app development concepts.',
-		image: photo(
-			'v1768413886/456415876_370263439288574_2792809665262326446_n_ryib6v.jpg',
-		),
-		experience: '1 DAY',
-		participants: '400+',
 		location: '1325-1328 Bibwewadi Campus',
 		detailsLink: CHAPTER_PAGE,
 	},

@@ -1,146 +1,229 @@
 'use client'
 
-import { Signal } from '@/components/Signal'
-import { useState } from 'react'
+import { type CSSProperties, memo, useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { Linkedin } from 'lucide-react'
-import { coreTeam, groupByDomain, type TeamMember } from '@/data/team'
-import { cn } from '@/lib/utils'
+import { RoundArrow } from '@/components/RoundArrow'
+import { Signal } from '@/components/Signal'
+import {
+	DOMAINS,
+	type Domain,
+	fullRole,
+	groupByDomain,
+	teamMembers,
+	type TeamMember,
+} from '@/data/team'
+import { useOnScreen } from '@/lib/useOnScreen'
+import { stepsAway, useSwipe } from '@/lib/useSwipe'
 
-function LinkedInLink({ member }: { member: { name: string; linkedin?: string } }) {
-	if (!member.linkedin) return null
+// The trip starts at the sun, where the leads are. After that every domain is a planet.
+const stops = groupByDomain(teamMembers)
+const COUNT = stops.length
+
+// How long the rocket stays at a stop, and how long it waits when a visitor is busy there
+const STAY_MS = 4500
+const BUSY_MS = 12000
+
+const SITES = [
+	['linkedin', 'LinkedIn'],
+	['github', 'GitHub'],
+] as const
+
+/** media/planets.png has all planets next to each other, in the order of DOMAINS. */
+function Planet({ domain }: { domain: Domain }) {
+	const number = Object.keys(DOMAINS).indexOf(domain) - 1
 	return (
-		<a
-			href={member.linkedin}
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label={`${member.name} on LinkedIn`}
-			onClick={(e) => e.stopPropagation()}
-			className="relative z-30 w-9 h-9 flex-shrink-0 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center transition-all duration-300 hover:bg-white/20 hover:border-white/40 hover:-translate-y-1 hover:scale-110 hover:text-[#4a9ae8] hover:shadow-lg hover:shadow-white/20"
-		>
-			<Linkedin className="w-4 h-4" />
-		</a>
+		<span
+			aria-hidden="true"
+			className={domain === 'leads' ? 'sun' : 'planet'}
+			style={{ '--planet': number } as CSSProperties}
+		/>
 	)
 }
 
-/** The same card the team carousel had, now in a grid. */
-function MemberCard({ member, number }: { member: TeamMember; number: number }) {
-	// phones have no hover, so a tap swaps the photo
-	const [active, setActive] = useState(false)
-	const special = Boolean(member.hoverImage)
-
+// memo: nobody has to be drawn again when the rocket flies on
+const Person = memo(function Person({ member }: { member: TeamMember }) {
+	const { name, role, image, hoverImage } = member
 	return (
-		<div
-			onClick={() => {
-				if (special && window.innerWidth < 768) setActive(!active)
-			}}
-			className={cn(
-				'relative w-full max-w-[380px] h-[500px] bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl overflow-hidden transition-all duration-300 hover:-translate-y-3 hover:border-white/40 hover:bg-white/15 hover:shadow-2xl hover:shadow-white/10 group',
-				special &&
-					'hover:shadow-blue-500/40 hover:border-blue-400/60',
-				active &&
-					'-translate-y-3 bg-white/15 shadow-2xl shadow-blue-500/40 border-blue-400/60',
-			)}
-		>
-			{/* Number */}
-			<div className="absolute top-6 right-6 z-30">
-				<span className="text-6xl font-bold text-white/20 group-hover:text-white/40 transition-colors">
-					{String(number).padStart(2, '0')}
-				</span>
-			</div>
-
-			{/* Image */}
-			<div className="relative h-[260px] overflow-hidden">
+		<li className="person">
+			<div className="person-photo">
 				<Image
-					src={member.image}
-					alt={`${member.name}, ${member.role} at GDG VIT Pune`}
+					src={image}
+					alt={`${name}, ${fullRole(member)} at GDG VIT Pune`}
 					fill
-					className={cn(
-						'object-cover transition-all duration-500 group-hover:scale-110',
-						special && 'group-hover:opacity-0',
-						active && 'opacity-0 scale-110',
-					)}
+					sizes="240px"
+					draggable={false}
 				/>
-				{member.hoverImage && (
+				{hoverImage && (
 					<Image
-						src={member.hoverImage}
+						src={hoverImage}
 						alt=""
 						fill
-						className={cn(
-							'object-cover transition-all duration-500 opacity-0 group-hover:opacity-100 group-hover:scale-110',
-							active && 'opacity-100 scale-110',
-						)}
+						sizes="240px"
+						draggable={false}
+						className="person-second"
 					/>
 				)}
-				<div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
-			</div>
-
-			{/* Content */}
-			<div className="p-8 flex flex-col h-60 relative z-20">
-				<h3
-					className={cn(
-						'text-2xl font-bold mb-2 text-white transition-all duration-300',
-						special &&
-							'group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-sky-400 group-hover:via-blue-500 group-hover:to-indigo-500 group-hover:drop-shadow-[0_0_8px_rgba(59,130,246,0.35)]',
-					)}
-				>
-					{member.name}
-				</h3>
-				<p className="text-sm uppercase tracking-wider text-white/80 mb-4">
-					{member.role}
-				</p>
-				{member.intro && (
-					<p className="text-white/60 text-sm line-clamp-2">
-						{member.intro}
-					</p>
+				{/* bright with a link, and dimmer as long as there is none in data/team.ts */}
+				{SITES.map(([site, title]) =>
+					member[site] ? (
+						<a
+							key={site}
+							href={member[site]}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label={`${name} on ${title}`}
+							draggable={false}
+							className="person-link"
+							data-site={site}
+						/>
+					) : (
+						<span
+							key={site}
+							title={`${title} link coming soon`}
+							className="person-link"
+							data-site={site}
+						/>
+					),
 				)}
-				<div className="mt-auto flex items-end justify-between">
-					<div className="h-1 w-12 bg-white/30 rounded-full group-hover:w-24 transition-all" />
-					<LinkedInLink member={member} />
-				</div>
 			</div>
-		</div>
+			<p className="person-name">{name}</p>
+			<p className="person-role">{role}</p>
+		</li>
 	)
-}
+})
 
+/**
+ * The team as a trip through space. In the row below, a rocket flies from the sun to one planet
+ * after the other, and every domain has the whole stage for a few seconds, so everybody is seen in
+ * a large photo. Visitors can also choose a stop: with the arrows, by swiping, or in that row.
+ */
 export function TeamSection() {
-	const groups = groupByDomain(coreTeam.members).map((group, index, all) => ({
-		...group,
-		// numbering runs on across the groups, like the old carousel
-		firstNumber:
-			1 +
-			all
-				.slice(0, index)
-				.reduce((total, previous) => total + previous.members.length, 0),
-	}))
+	const ref = useRef<HTMLDivElement>(null)
+	const onScreen = useOnScreen(ref, { rootMargin: '-30% 0px' })
+	const [{ active, back }, setStop] = useState({ active: 0, back: false })
+	const busyUntil = useRef(0)
+
+	const stay = () => {
+		busyUntil.current = performance.now() + BUSY_MS
+	}
+	const flyTo = useCallback(
+		(next: number) =>
+			setStop((now) => ({
+				active: next,
+				back: next === now.active ? now.back : next < now.active,
+			})),
+		[],
+	)
+	const { rowRef, dragged, area } = useSwipe((by) => flyTo((active + by + COUNT) % COUNT))
+
+	// On to the next stop, but not while a visitor is busy with this one
+	useEffect(() => {
+		if (!onScreen || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+		let timer: ReturnType<typeof setTimeout>
+		const go = () => {
+			const wait = busyUntil.current - performance.now()
+			if (wait > 0) timer = setTimeout(go, wait)
+			else flyTo((active + 1) % COUNT)
+		}
+		timer = setTimeout(go, STAY_MS)
+		return () => clearTimeout(timer)
+	}, [onScreen, active, flyTo])
+
+	const before = (active - 1 + COUNT) % COUNT
+	const after = (active + 1) % COUNT
 
 	return (
-		<section id="team" className="relative py-24 px-4">
-			<Signal id="team" className="left-[12%] bottom-6" />
-			<div className="max-w-7xl mx-auto">
-				<h2 className="text-4xl md:text-6xl font-bold text-center text-white">
-					Meet Our Team
-				</h2>
-				<p className="text-center text-white/70 mt-4 text-lg">
-					The brilliant minds behind our success
-				</p>
+		<section
+			id="team"
+			className="relative select-none overflow-x-clip px-4 pb-14 pt-16 min-[600px]:pt-10"
+			onClick={stay}
+			onKeyDown={(e) => {
+				stay()
+				if (e.key === 'ArrowLeft') flyTo(before)
+				if (e.key === 'ArrowRight') flyTo(after)
+			}}
+			// a page that scrolls under a resting mouse does not count as busy
+			onPointerMove={(e) => {
+				if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) stay()
+			}}
+		>
+			<Signal id="team" className="left-[5%] top-5 lg:left-[14%] lg:top-20" />
+			<h2 className="relative z-10 text-center text-4xl font-bold text-white md:text-5xl">
+				Meet Our Team
+			</h2>
+			<p className="relative z-10 mt-2 text-center text-white/70 md:text-lg">
+				The brilliant minds behind our success
+			</p>
 
-				{groups.map(({ domain, title, members, firstNumber }) => (
-					<div key={domain} className="mt-14">
-						<h3 className="text-center text-sm font-bold uppercase tracking-widest text-white/60 mb-8">
-							{title} {coreTeam.term}
+			<div ref={ref}>
+				<div className="relative z-10 mx-auto mt-6 flex max-w-lg items-center gap-3">
+					<RoundArrow
+						back
+						label={`Back to ${stops[before].title}`}
+						onClick={() => flyTo(before)}
+					/>
+					<div className="flex-1 text-center">
+						<p className="font-pixel text-xl leading-none text-[#ffa961]">
+							Stop {active + 1} of {COUNT}
+						</p>
+						<h3 className="mt-1 text-xl font-bold text-white sm:text-3xl">
+							{stops[active].title}
 						</h3>
-						<div className="flex flex-wrap justify-center gap-8">
-							{members.map((member, index) => (
-								<MemberCard
-									key={member.name}
-									member={member}
-									number={firstNumber + index}
-								/>
-							))}
-						</div>
 					</div>
-				))}
+					<RoundArrow label={`On to ${stops[after].title}`} onClick={() => flyTo(after)} />
+				</div>
+
+				<div
+					className="mt-8 cursor-grab touch-pan-y active:cursor-grabbing"
+					{...area}
+					onClickCapture={(e) => {
+						if (dragged.current) e.preventDefault()
+					}}
+				>
+					<div ref={rowRef} className="tour transition-transform duration-300 ease-out">
+						{stops.map(({ domain, title, members }, index) => {
+							const away = stepsAway(index, active, COUNT)
+							return (
+								<div
+									key={domain}
+									className="stop"
+									data-three={members.length > 2 || undefined}
+									aria-label={title}
+									aria-hidden={away !== 0}
+									// the next one waits on the right, the last one leaves to the left
+									style={{ transform: `translateX(${Math.sign(away) * 90}px)` }}
+								>
+									<ul>
+										{members.map((member) => (
+											<Person key={member.name} member={member} />
+										))}
+									</ul>
+								</div>
+							)
+						})}
+					</div>
+				</div>
+
+				{/* the whole route, to jump to any stop */}
+				<div className="route" style={{ '--stops': COUNT } as CSSProperties}>
+					<span
+						className="route-rocket"
+						aria-hidden="true"
+						style={{ transform: `translateX(${active * 100}%) scaleX(${back ? -1 : 1})` }}
+					/>
+					{stops.map(({ domain, title }, index) => (
+						<button
+							key={domain}
+							type="button"
+							aria-label={title}
+							aria-current={index === active}
+							onClick={() => flyTo(index)}
+						>
+							<Planet domain={domain} />
+							<span className="route-name">{title}</span>
+						</button>
+					))}
+				</div>
 			</div>
 		</section>
 	)

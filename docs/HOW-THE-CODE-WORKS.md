@@ -51,7 +51,7 @@ Built into the browser, so no package needed: `IntersectionObserver`, `requestAn
 | `components/sections/` | Sections of the home page | Same as the original project |
 | `data/` | Events, Requiem CTF, team, newsletters, trivia, FAQ, games, patches, certificates | The team edits content here without touching the design |
 | `lib/` | Helpers with no visuals: dates, scrolling, saving | One place for each rule |
-| `scripts/` | Small programs you run by hand | Making a patch code, sending a notification |
+| `scripts/` | Small programs you run by hand | Making a patch code, preparing a photo, drawing the small pictures, sending a notification |
 | `public/` | Images, videos, icons | Served as they are |
 
 **The main idea:** content, logic and design are separate. The Execution team can add an event in `data/events.ts`, and it appears in the wheel, the intro, the newsletter, the chat and the terminal, because all of them read that one file.
@@ -114,7 +114,10 @@ This part changes how the original effects run, not how they look.
 - **Problem:** the photos moved sideways while the page stood still. Getting past them took five screens of scrolling on a laptop and almost four on a phone, and the same again to go back.
 - **How:** the gallery is now one screen high. One photo is in the middle, and the others float behind it to the left and right, like the cards of the events wheel.
 - `stepsAway()` counts how far each photo is from the middle, the short way round, so after the last photo comes the first. `PLACES` says how small and dark a photo is at that distance. CSS moves it there with `transform`.
+- **Dark without a dark layer:** every photo lies on a black plate. The further away it is, the more see-through the photo gets, and the black shines through.
+- **The round corners are in the photo files.** If the browser has to cut them, the page stops for a moment the first time (see 4.8).
 - **Ways to move:** the arrows, the small photos below, a click on the photo next to it, a swipe or drag, and the arrow keys. `touch-pan-y` tells the phone that a sideways swipe is for the gallery and an upward one still scrolls the page.
+- **Shared with the team section:** `lib/useSwipe.ts` has the swipe and `stepsAway()`, and `components/RoundArrow.tsx` is the round arrow button.
 - It starts at the second photo (`FIRST`), so the three newest events are next to each other.
 - It no longer needs ScrollTrigger, so visitors download a little less code.
 
@@ -128,15 +131,24 @@ Uses `IntersectionObserver`, a browser feature that reports when an element ente
 - `WARP_TIMEOUT_MS = 7500`: on slow internet the site opens after 7.5 seconds instead of staying on a black screen.
 - It also opens if the video fails (`onError`).
 - One addition: the next event is shown in the briefing, with a Register button if there is a link.
+- **The LET'S GO problem:** the briefing was a box of fixed size, pushed 140 px down. On a normal laptop window its last line, the button, was below the edge, so people had to zoom out. Now the button is on the windshield: `.cockpit-window` is exactly the space between the top of the window and the painted monitor, whatever the size of the window.
+- The words on the monitor are measured in parts of the cockpit picture (`.cockpit-words`), so they grow and shrink with it.
+- **Ways to skip:** Esc or the SKIP button on a laptop, a double click or double tap anywhere on both. `handleTap()` counts two taps that are close in time and place, because iPhones do not always report a double click. Enter does the same as LET'S GO. All of them end in `finish()`, which works only once.
 
 ### 4.8 Getting the effects ready: `components/WarmUp.tsx`
 
 - **Problem:** the first time a browser meets a new kind of effect (a blur, a glow, a rounded photo) it stops for a moment to prepare the graphics chip. On a first visit that happened in the middle of scrolling.
-- **How:** while people read the mission briefing, a small copy of every effect is drawn, almost invisible (`opacity: 0.012`), one group after another. When the site opens, they are ready.
-- **Small and large samples:** most effects can be prepared with a small copy (`SMALL`). A few are drawn in another way at full size, such as the glass card of our mission, so those samples have their real size (`LARGE`).
-- **People who click at once:** the warm-up waits during the warp video, goes on while the screen fades to black, and `FinishWarmUp` draws what is left on the home page, if nobody has started to scroll.
-- **Result on a first visit to the laptop page:** the original site had 5.6 seconds of pauses in total while scrolling. After the first version of the warm-up it was between 0.5 and 1.2 seconds, and with the samples we have now it is less than 0.1.
+- **How:** while people read the mission briefing, a small copy of every effect is drawn, almost invisible (`opacity: 0.012`), one group after another. When the site opens, they are ready. The slowest groups come sample by sample, so a tap on "skip" is answered in between.
+- **Small and large samples:** most effects can be prepared with a small copy (`HERO`, `EVENTS`, `TEAM`, `END`). A few are drawn in another way at full size, such as the glass card of our mission, so those samples have their real size (`LARGE`).
+- **People who click at once:** the warm-up waits during the warp video, goes on while the screen fades to black, and `FinishWarmUp` draws what is left on the home page. It only works in the moments when the page stands still, so it never gets in the way of somebody who scrolls.
+- **Result on a first visit to the laptop page:** the original site had 5.6 seconds of pauses in total while scrolling. Now it is between 0 and 0.1 seconds. For people who skip the intro after three seconds it is about 0.1, and for people who skip it at once 1.3.
 - **How we found the missing samples:** Chrome can record which graphics programs it builds and when (`chrome://tracing`, category `gpu.dawn`). Every pause while scrolling had the name of one program next to it.
+- **Better than preparing: not needing it.** Some effects can be replaced by something that looks the same and costs almost nothing:
+  - The photos of the team and the gallery are cut round in the file (`scripts/photo.mjs`), so the browser does not have to cut them.
+  - A dark photo in the gallery is see-through on black, instead of a dark layer on top.
+  - The ring around a team photo is a border. As a shadow it stopped the page for 0.3 seconds.
+  - Colour gradients, the tile strip and the LinkedIn and GitHub signs are very small pictures (`scripts/pictures.mjs` draws them, most have less than 1 KB). We compared them with the real gradients: no colour is more than 2 steps of 255 away.
+  - Without any preparation, all this brought the pauses while scrolling down from 2.8 to 1.1 seconds. That helps people who skip the intro at once.
 - **Photos:** two photos had a colour profile from the phone that took them, which needs one more graphics program. `fl_strip_profile` in their address lets Cloudinary leave it out. The colours stay the same.
 - If you add a new kind of effect to the home page, add a small sample of it to this file.
 
@@ -165,7 +177,17 @@ Animations move things with `transform` and fade them with `opacity`. The graphi
 
 ### 5.3 Team: `TeamSection.tsx`, `data/team.ts`
 
-`groupByDomain()` sorts people into their domains, so adding a person to the list is enough. The PDF asked for this grid. The member card design is the original one.
+- **Idea:** a trip through space. A small rocket flies from the sun (the leads) to one planet after the other, and every planet is a domain. At each stop you see only the two or three people of that domain, in large photos. So everybody gets noticed, and the page is never crowded.
+- **It fits on about one screen**, on laptops and on phones. The sideways carousel needed about eleven screens.
+- **How:** all eleven stops lie on top of each other in one grid cell (`grid-area: 1 / 1`), and CSS shows only the active one. The tallest stop decides the height, so the page below never jumps. The next stop waits 90 px to the right and slides in.
+- **It moves on by itself** after 4.5 seconds (`STAY_MS`). If you click, press a key or move the mouse there, it waits 12 seconds (`BUSY_MS`), so nobody disappears while you look. It also waits while the section is off screen, and it never moves by itself for people who asked their device for less motion.
+- **Ways to choose a stop:** the round arrows, a swipe or drag, the arrow keys, or a click on a planet in the row below.
+- **The row of planets** (`.route`) shows where you are and how much is left. `planets.png` has all ten planets in one picture, and `background-position` shows the right one. The rocket moves with `transform: translateX(...)`. Its box is as wide as one stop, so 100% is exactly one planet further. It turns round when you go back.
+- **LinkedIn and GitHub:** two small round signs on the edge of each photo (`.person-link`), at 7 and 5 o'clock, so they cover the shoulders and not the face. `moons.png` has three versions of them: with a link, under the mouse, and without a link. A sign without a link in `data/team.ts` is dimmer and opens nothing. It keeps the place until the link is there.
+- Hidden stops have `visibility: hidden`, so the Tab key and screen readers skip them.
+- `memo` around `Person`: when the rocket flies on, React does not have to go through all 25 people again.
+- `groupByDomain()` sorts people into their domains, so adding a person to the list is enough.
+- **What we tried before:** a solar system with all people on one screen. The team found it too much at once, and too crowded for phones.
 
 ### 5.4 Trivia: `WeeklyTrivia.tsx`, `data/trivia.ts`
 

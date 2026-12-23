@@ -341,7 +341,7 @@ export function Events() {
 														}}
 													/>
 													{/* some posters are almost white, so the title needs a darker top */}
-													<div className="absolute inset-0 bg-gradient-to-t from-black via-black/85 via-75% to-black/55" />
+													<div className="absolute inset-0 bg-[url(/media/shade-card.png)] bg-[length:100%_100%]" />
 
 													<div className="relative p-6">
 													<h3 
@@ -491,7 +491,7 @@ export function Events() {
 															filter: 'grayscale(100%) contrast(1.1) brightness(0.8)',
 														}}
 													/>
-													<div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+													<div className="absolute inset-0 bg-[url(/media/shade-wheel.png)] bg-[length:100%_100%]" />
 													<div className="absolute bottom-0 left-0 right-0 p-4">
 														<div className="text-xs text-white/60 font-bold tracking-widest mb-1">
 															{String(
@@ -549,9 +549,10 @@ export function Events() {
 							<div className="relative w-full max-w-md mx-auto">
 								<div className="relative h-[min(650px,calc(100vh-180px))] rounded-3xl overflow-hidden border border-white/10 bg-white/5 shadow-[0_25px_80px_rgba(0,0,0,0.6)] transition-all duration-300 hover:border-white/30 hover:shadow-[0_0_50px_rgba(255,255,255,0.2)]">
 									{/* The next and the previous poster wait underneath, already
-									    loaded, so one fades into the other */}
+									    loaded, so one fades into the other. will-change-transform
+									    gives them their own layer, as in the sample in WarmUp */}
 									<div
-										className="absolute inset-0 transition-transform duration-500 hover:scale-105"
+										className="absolute inset-0 transition-transform duration-500 will-change-transform hover:scale-105"
 										style={{
 											filter: 'grayscale(100%) contrast(1.1)',
 										}}
@@ -572,7 +573,7 @@ export function Events() {
 											),
 										)}
 									</div>
-									<div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
+									<div className="absolute inset-0 bg-[url(/media/shade-poster.png)] bg-[length:100%_100%]" />
 
 									<div className="absolute bottom-0 left-0 right-0 p-4 md:p-8">
 										<div className="flex items-center gap-2 mb-4 text-white/80">

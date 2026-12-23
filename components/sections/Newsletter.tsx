@@ -124,14 +124,6 @@ export function Newsletter() {
                                 whileHover={{ scale: 1.05, y: -2 }}
                                 whileTap={{ scale: 0.98 }}
                             >
-                                {/* Shimmer effect */}
-                                <motion.div
-                                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-                                    initial={{ x: '-100%' }}
-                                    whileHover={{ x: '200%' }}
-                                    transition={{ duration: 0.6 }}
-                                />
-                                
                                 <span className="relative z-10">Subscribe to Newsletter</span>
                                 <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform" />
                             </motion.button>

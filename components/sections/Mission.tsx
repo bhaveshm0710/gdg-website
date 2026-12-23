@@ -20,7 +20,7 @@ export function Mission() {
                     initial={{ opacity: 0, y: -20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="text-5xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-200 to-white mb-12"
+                    className="text-5xl md:text-7xl font-bold text-transparent bg-clip-text bg-orange-100 bg-[url(/media/title-warm.png)] bg-[length:100%_100%] mb-12"
                 >
                     Our Mission
                 </motion.h2>

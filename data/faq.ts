@@ -25,7 +25,7 @@ export const faq: { question: string; answer: string; keywords: string }[] = [
 	},
 	{
 		question: 'Do I need experience?',
-		answer: 'No. Workshops like Web Blitz and Flutter Forge start from the basics.',
+		answer: 'No. Many of our workshops start from the basics.',
 		keywords: 'beginner expert experience skill level basics new coding know',
 	},
 	{
