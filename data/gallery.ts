@@ -30,7 +30,7 @@ export const galleryItems = [
 		category: 'Social',
 	},
 	{
-		image: 'https://res.cloudinary.com/da62knsgf/image/upload/f_auto,q_auto,w_1000/v1768414115/IDG_20260113_184946_355_r8ieq4.jpg',
+		image: 'https://res.cloudinary.com/da62knsgf/image/upload/f_auto,fl_strip_profile,q_auto,w_1000/v1768414115/IDG_20260113_184946_355_r8ieq4.jpg',
 		title: 'Bonding with the Team',
 		description: 'Connecting with clients across continents',
 		category: 'Growth',

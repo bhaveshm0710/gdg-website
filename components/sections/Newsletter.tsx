@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
+import { Signal } from '@/components/Signal';
 import { useOnScreen } from '@/lib/useOnScreen';
 
 export function Newsletter() {
@@ -21,6 +22,8 @@ export function Newsletter() {
                 className="orb-breathe absolute bottom-1/4 -right-32 w-96 h-96 bg-red-500/20 rounded-full blur-3xl"
                 style={{ animationPlayState: playState, animationDelay: '-4s' }}
             />
+
+            <Signal id="newsletter" className="right-[18%] bottom-7" />
 
             <div className="max-w-4xl mx-auto relative z-10">
                 <motion.div

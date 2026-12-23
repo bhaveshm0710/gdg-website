@@ -6,10 +6,14 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { galleryItems } from '@/data/gallery'
 
+// One photo and the space next to it, and how far the row moves from the first to the last
+const CARD = 'min(480px, 84vw)'
+const TRAVEL = `${galleryItems.length - 1} * (${CARD} + 2rem)`
+
 const twoDigits = (n: number) => String(n).padStart(2, '0')
 
 export function GallerySection() {
-	const sectionRef = useRef<HTMLDivElement>(null)
+	const sectionRef = useRef<HTMLElement>(null)
 	const trackRef = useRef<HTMLDivElement>(null)
 	const counterRef = useRef<HTMLSpanElement>(null)
 
@@ -20,10 +24,9 @@ export function GallerySection() {
 
 		gsap.registerPlugin(ScrollTrigger)
 
-		// Measured again by ScrollTrigger on every refresh, so a resize only
-		// updates the numbers instead of building the whole animation again.
-		const distance = () =>
-			Math.max(track.scrollWidth - window.innerWidth, 0)
+		// The section is as much taller than the window as the row of photos is wider, and the
+		// gallery sticks to the window while it passes (position: sticky, see below).
+		const distance = () => track.scrollWidth - document.documentElement.clientWidth
 
 		const ctx = gsap.context(() => {
 			gsap.to(track, {
@@ -32,10 +35,8 @@ export function GallerySection() {
 				scrollTrigger: {
 					trigger: section,
 					start: 'top top',
-					end: () => `+=${distance()}`,
+					end: 'bottom bottom',
 					scrub: 1,
-					pin: true,
-					anticipatePin: 1,
 					invalidateOnRefresh: true,
 					onUpdate: ({ progress }) => {
 						const index = Math.round(
@@ -54,7 +55,12 @@ export function GallerySection() {
 	}, [])
 
 	return (
-		<section ref={sectionRef} className="relative h-screen overflow-hidden">
+		<section
+			ref={sectionRef}
+			className="relative"
+			style={{ height: `calc(100vh + ${TRAVEL})` }}
+		>
+			<div className="sticky top-0 h-screen overflow-hidden">
 			{/* Section Header */}
 			<div className="absolute top-0 left-0 right-0 z-10 pt-8 pb-4 pointer-events-none">
 				<div className="container mx-auto px-4">
@@ -69,7 +75,7 @@ export function GallerySection() {
 				<div
 					ref={trackRef}
 					className="flex gap-8 will-change-transform"
-					style={{ paddingLeft: '100vw', paddingRight: '100vw' }}
+					style={{ paddingInline: `calc(50vw - ${CARD} / 2)` }}
 				>
 					{galleryItems.map((item, index) => (
 						<div
@@ -130,6 +136,7 @@ export function GallerySection() {
 					<span ref={counterRef}>01</span> /{' '}
 					{twoDigits(galleryItems.length)}
 				</span>
+			</div>
 			</div>
 		</section>
 	)

@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props) {
 	if (!newsletter) return {}
 	return pageMetadata(
 		`/newsletter/${slug}`,
-		newsletter.title,
+		`Newsletter ${newsletter.id}: ${newsletter.title}`,
 		newsletter.description,
 	)
 }

@@ -13,6 +13,14 @@ import RouteTracker from '@/components/RouteTracker'
 import SmoothScroll from '@/components/SmoothScroll'
 import { TerminalHost } from '@/components/TerminalHost'
 import { PwaSetup } from '@/components/PwaSetup'
+import { CHAPTER_PAGE } from '@/data/events'
+import {
+	COLLEGE,
+	SITE_DESCRIPTION,
+	SITE_NAME,
+	SITE_TITLE,
+	SITE_URL,
+} from '@/lib/site'
 
 const geistSans = Geist({
 	variable: '--font-geist-sans',
@@ -49,13 +57,12 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-	metadataBase: new URL('https://gdgvitpune.com'),
+	metadataBase: new URL(SITE_URL),
 	title: {
-		default: 'Google Developer Groups - VIT Pune',
+		default: SITE_TITLE,
 		template: '%s | GDG VIT Pune',
 	},
-	description:
-		'Official website of Google Developer Groups (GDG) VIT Pune — events, projects, and community.',
+	description: SITE_DESCRIPTION,
 	keywords: [
 		'GDG VIT Pune',
 		'Google Developer Groups VIT Pune',
@@ -93,22 +100,17 @@ export const metadata: Metadata = {
 		},
 	},
 	openGraph: {
-		title: 'Google Developer Groups - VIT Pune',
-		description:
-			'Official website of Google Developer Groups (GDG) VIT Pune — events, projects, and community.',
+		title: SITE_TITLE,
+		description: SITE_DESCRIPTION,
 		type: 'website',
-		siteName: 'GDG VIT Pune',
+		siteName: SITE_NAME,
 		images: ['/media/hero-poster.jpg'],
 	},
 	twitter: {
 		card: 'summary_large_image',
-		title: 'Google Developer Groups - VIT Pune',
-		description:
-			'Official website of Google Developer Groups (GDG) VIT Pune — events, projects, and community.',
+		title: SITE_TITLE,
+		description: SITE_DESCRIPTION,
 		images: ['/media/hero-poster.jpg'],
-	},
-	alternates: {
-		canonical: 'https://gdgvitpune.com',
 	},
 }
 
@@ -117,15 +119,51 @@ export default function RootLayout({
 }: Readonly<{
 	children: React.ReactNode
 }>) {
-	const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL
-	const siteUrl = rawSiteUrl?.startsWith('http') ? rawSiteUrl : undefined
-
+	// Who we are, in the form search engines read. The accounts in sameAs are ours.
+	const organizationId = `${SITE_URL}/#organization`
 	const organizationJsonLd = {
 		'@context': 'https://schema.org',
 		'@type': 'Organization',
-		name: 'Google Developer Groups - VIT Pune',
-		alternateName: 'GDG VIT Pune',
-		url: siteUrl,
+		'@id': organizationId,
+		name: SITE_NAME,
+		alternateName: [
+			'Google Developer Groups - VIT Pune',
+			'GDG on Campus VIT Pune',
+			'GDGoC VIT Pune',
+			'GDG on Campus Vishwakarma Institute of Technology - Pune, India',
+		],
+		description: SITE_DESCRIPTION,
+		url: `${SITE_URL}/`,
+		logo: `${SITE_URL}/icons/icon-512.png`,
+		email: 'gdg@vit.edu',
+		address: {
+			'@type': 'PostalAddress',
+			addressLocality: 'Pune',
+			addressRegion: 'Maharashtra',
+			addressCountry: 'IN',
+		},
+		parentOrganization: {
+			'@type': 'CollegeOrUniversity',
+			name: COLLEGE,
+			url: 'https://www.vit.edu/',
+		},
+		sameAs: [
+			CHAPTER_PAGE,
+			'https://www.linkedin.com/company/gdgvitpune',
+			'https://www.instagram.com/gdg.vitpune/',
+			'https://github.com/gdgvitpune',
+			'https://x.com/gdscvitpune',
+		],
+	}
+
+	// The name Google shows above our links
+	const websiteJsonLd = {
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		name: SITE_NAME,
+		alternateName: 'Google Developer Groups - VIT Pune',
+		url: `${SITE_URL}/`,
+		publisher: { '@id': organizationId },
 	}
 
 	const kabirJsonLd = {
@@ -133,16 +171,12 @@ export default function RootLayout({
 		'@type': 'Person',
 		name: 'Kabir Khanuja',
 		jobTitle: 'Organizer',
-		url: siteUrl,
 		sameAs: [
 			'https://linkedin.com/in/kabirkhanuja',
 			'https://github.com/KabirKhanuja',
 			'https://www.instagram.com/kabirkhanuja/',
 		],
-		worksFor: {
-			'@type': 'Organization',
-			name: 'Google Developer Groups - VIT Pune',
-		},
+		worksFor: { '@id': organizationId },
 	}
 
 	const adityaJsonLd = {
@@ -150,16 +184,12 @@ export default function RootLayout({
 		'@type': 'Person',
 		name: 'Aditya Bhattacharya',
 		jobTitle: 'Co-Lead',
-		url: siteUrl,
 		sameAs: [
 			'https://www.linkedin.com/in/aditya-bhattacharya-software-developer/',
 			'https://github.com/AdityaBhattacharya1',
 			'https://www.instagram.com/_aditya.bhattacharya_/',
 		],
-		worksFor: {
-			'@type': 'Organization',
-			name: 'Google Developer Groups - VIT Pune',
-		},
+		worksFor: { '@id': organizationId },
 	}
 
 	return (
@@ -171,6 +201,12 @@ export default function RootLayout({
 					type="application/ld+json"
 					dangerouslySetInnerHTML={{
 						__html: JSON.stringify(organizationJsonLd),
+					}}
+				/>
+				<script
+					type="application/ld+json"
+					dangerouslySetInnerHTML={{
+						__html: JSON.stringify(websiteJsonLd),
 					}}
 				/>
 				<script

@@ -3,10 +3,12 @@
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { OPEN_TERMINAL } from '@/components/TerminalHost'
+import { useInBrowser } from '@/lib/useInBrowser'
 import { Github, Twitter, Linkedin, Instagram, Mail } from 'lucide-react'
 
 export function Footer({ isNewsletterPage = false }: { isNewsletterPage?: boolean }) {
-	const currentYear = new Date().getFullYear()
+	// not while the page is built: that may have been last year
+	const currentYear = useInBrowser() && new Date().getFullYear()
 
 	return (
 		<footer
@@ -113,14 +115,6 @@ export function Footer({ isNewsletterPage = false }: { isNewsletterPage?: boolea
 							</li>
 							<li>
 								<Link
-									href="/#achievements"
-									className="text-white hover:text-red-500 text-md transition-colors"
-								>
-									Achievements
-								</Link>
-							</li>
-							<li>
-								<Link
 									href="/#projects"
 									className="text-white hover:text-red-500 text-md transition-colors"
 								>
@@ -147,6 +141,7 @@ export function Footer({ isNewsletterPage = false }: { isNewsletterPage?: boolea
 								['Arcade', '/arcade'],
 								['Newsletter', '/newsletter'],
 								['Join Us', '/join'],
+								['Boarding Pass', '/boarding-pass'],
 								['Mission Patches', '/patches'],
 								['Verify a Certificate', '/verify'],
 							].map(([label, href]) => (

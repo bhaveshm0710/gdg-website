@@ -34,10 +34,3 @@ export function generateRandomColorSequence(count: number): string[] {
 
 	return result
 }
-
-/**
- * Helper to create a glow effect for a color
- */
-export function createColorGlow(color: string, opacity: string = '66'): string {
-	return `0 0 30px ${color}${opacity}`
-}

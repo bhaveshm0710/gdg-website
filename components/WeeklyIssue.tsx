@@ -1,13 +1,11 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { Paper } from '@/components/pixel'
 import type { Story, WeeklyIssue as Issue } from '@/data/newsletters'
 import { trivia } from '@/data/trivia'
 import { eventDate, eventTime, upcomingEvents } from '@/lib/events'
-
-const never = () => () => {}
+import { useInBrowser } from '@/lib/useInBrowser'
 
 function Section({
 	title,
@@ -50,11 +48,7 @@ function Stories({ stories }: { stories: Story[] }) {
 /** The fixed layout of every weekly issue, set like the pages of the PDF editions. */
 export function WeeklyIssue({ issue }: { issue: Issue }) {
 	// the page is prerendered, so today's events are worked out in the browser
-	const inBrowser = useSyncExternalStore(
-		never,
-		() => true,
-		() => false,
-	)
+	const inBrowser = useInBrowser()
 	const events = inBrowser ? upcomingEvents().slice(0, 3) : []
 	const question = trivia.find((item) => item.week === issue.triviaWeek)
 

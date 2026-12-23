@@ -12,13 +12,14 @@ const navItems = [
 	{ label: 'Our Mission', href: '#mission' },
 	{ label: 'Events', href: '#events' },
 	{ label: 'Team', href: '#team' },
-	{ label: 'Achievements', href: '#achievements' },
+	{ label: 'Projects', href: '#projects' },
 	{ label: 'Arcade', href: '/arcade' },
 	{ label: 'Join Us', href: '/join' },
 	{ label: 'Contact', href: '#contact' },
 ]
 
-export default function ExpandableNavbar() {
+/** `showName`: the words next to the logo. Below the hero they would run into the text of the page. */
+export default function ExpandableNavbar({ showName = true }: { showName?: boolean }) {
 	const [isExpanded, setIsExpanded] = useState(false)
 	const [isClosing, setIsClosing] = useState(false)
 	const [moveLogo, setMoveLogo] = useState(false)
@@ -133,10 +134,10 @@ export default function ExpandableNavbar() {
 
 	return (
 		<>
-			<div className="fixed top-[30px] left-0 w-full z-50 pointer-events-none hidden lg:block">
+			<div className="top-corner fixed top-[30px] left-0 w-full z-50 pointer-events-none hidden lg:block">
 				<div className="relative w-full h-16">
 					<AnimatePresence>
-						{!isExpanded && !isClosing && (
+						{showName && !isExpanded && !isClosing && (
 							<motion.span
 								className="absolute top-1/2 -translate-y-1/2 left-[130px] text-white font-semibold text-lg whitespace-nowrap"
 								initial={{ opacity: 0, x: -10 }}

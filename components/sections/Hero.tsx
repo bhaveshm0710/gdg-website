@@ -1,23 +1,27 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 import { motion } from 'framer-motion';
-import Link from 'next/link';
 import ExpandableNavbar from '@/components/RollingExpandableNavbar2';
-import { Mail } from 'lucide-react';
+import { ArcadeMachine } from '@/components/ArcadeMachine';
+import { BlackHole } from '@/components/BlackHole';
+import { CtfTeaser } from '@/components/sections/CtfPoster';
+import { scrambleIn } from '@/lib/scramble';
+import { NewsletterBanner } from '@/components/NewsletterBanner';
 import { useOnScreen } from '@/lib/useOnScreen';
+import { COLLEGE } from '@/lib/site';
 
-gsap.registerPlugin(ScrambleTextPlugin);
+const TITLE = 'Google Developer Groups';
+const TAGLINE = 'Learn. Build. Innovate.';
 
 export function Hero() {
-    const gdgRef = useRef(null);
-    const vitRef = useRef(null);
-    const taglineRef = useRef(null);
+    const gdgRef = useRef<HTMLSpanElement>(null);
+    const vitRef = useRef<HTMLSpanElement>(null);
+    const taglineRef = useRef<HTMLSpanElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
     const videoOnScreen = useOnScreen(videoRef, { initial: true });
-    const [isHovered, setIsHovered] = useState(false);
+    const titleRef = useRef<HTMLDivElement>(null);
+    const titleOnScreen = useOnScreen(titleRef, { initial: true, rootMargin: '0px' });
     // The hero only mounts in the browser, after the intro
     const [videoSrc] = useState(() =>
         typeof window !== 'undefined' &&
@@ -35,91 +39,52 @@ export function Hero() {
     }, [videoOnScreen]);
 
     useEffect(() => {
-        gsap.to(gdgRef.current, {
-            duration: 2.5,
-            scrambleText: {
-                text: "Google Developer Groups",
+        const tweens = [
+            scrambleIn(gdgRef.current, 0.5, 2.5, {
+                text: TITLE,
                 chars: "01XOGDL",
                 revealDelay: 0.5,
                 speed: 0.2
-            },
-            delay: 0.5
-        });
-
-        gsap.to(vitRef.current, {
-            duration: 2.5,
-            scrambleText: {
-                text: "Vishwakarma Institute of Technology, Pune",
+            }),
+            scrambleIn(vitRef.current, 2, 2.5, {
+                text: COLLEGE,
                 chars: "!@#$%^&*",
                 revealDelay: 0.7,
                 speed: 0.2
-            },
-            delay: 2
-        });
-
-        gsap.to(taglineRef.current, {
-            duration: 2,
-            scrambleText: {
-                text: "Learn. Build. Innovate.",
+            }),
+            scrambleIn(taglineRef.current, 3.5, 2, {
+                text: TAGLINE,
                 chars: "._-+=",
                 revealDelay: 0.6,
                 speed: 0.2
-            },
-            delay: 3.5
-        });
+            }),
+        ];
+        return () => tweens.forEach((tween) => tween?.kill());
     }, []);
 
     return (
         <section id="home" className="relative h-screen w-full flex items-center overflow-hidden">
-            <ExpandableNavbar />
+            <ExpandableNavbar showName={titleOnScreen} />
             
-            {/* Newsletter Button - Top Right */}
-            <motion.div 
-                className="absolute top-6 left-6 lg:left-auto lg:fixed lg:right-6 z-50"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 4, duration: 0.4 }}
-            >
-                <Link href="/newsletter">
-                    <motion.div
-                        className="relative overflow-hidden"
-                        onHoverStart={() => setIsHovered(true)}
-                        onHoverEnd={() => setIsHovered(false)}
-                    >
-                        {/* Button */}
-                        <motion.button
-                            className="relative flex items-center gap-2.5 px-4 py-2 font-mono text-sm border-2 border-gray-600 hover:border-white transition-colors duration-200 uppercase tracking-wider overflow-hidden"
-                            whileHover={{ y: -2 }}
-                            whileTap={{ y: 0 }}
-                        >
-                            {/* White fill background */}
-                            <motion.div
-                                className="absolute inset-0 bg-white"
-                                initial={{ x: '-100%' }}
-                                animate={{ x: isHovered ? '0%' : '-100%' }}
-                                transition={{ duration: 0.3, ease: 'easeInOut' }}
-                            />
-                            
-                            {/* Content */}
-                            <Mail 
-                                className="w-4 h-4 relative z-10" 
-                                strokeWidth={2.5}
-                                style={{ color: isHovered ? '#000000' : '#e5e7eb' }}
-                            />
-                            <motion.span 
-                                className="relative z-10"
-                                style={{ color: isHovered ? '#000000' : '#e5e7eb' }}
-                            >
-                                {isHovered ? 'To the Stars!' : 'Newsletter'}
-                            </motion.span>
-                            
-                            {/* Subtle corner accents */}
-                            <div className="absolute top-0 right-0 w-2 h-2 bg-blue-400/40 z-0" />
-                            <div className="absolute bottom-0 left-0 w-2 h-2 bg-blue-400/40 z-0" />
-                        </motion.button>
-                    </motion.div>
-                </Link>
-            </motion.div>
+            {/* Arcade and newsletter, side by side - top right on laptops. They arrive once the title has
+                settled, and get smaller when it is scrolled away, so they stay clear of the sections below. */}
+            <div data-live={videoOnScreen} data-docked={!titleOnScreen} className="signs top-corner absolute top-6 left-4 lg:left-auto lg:fixed lg:right-3 xl:right-6 z-50 flex items-start gap-3 xl:gap-5">
+                <motion.div
+                    className="-mt-3"
+                    initial={{ opacity: 0, y: -100 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 4.3, duration: 0.6, ease: [0.34, 1.56, 0.64, 1], opacity: { delay: 4.3, duration: 0.1 } }}
+                >
+                    <ArcadeMachine />
+                </motion.div>
+                <motion.div
+                    initial={{ opacity: 0, x: -140, y: -100 }}
+                    animate={{ opacity: 1, x: 0, y: 0 }}
+                    transition={{ delay: 3.8, duration: 0.9, ease: [0.16, 1, 0.3, 1], opacity: { delay: 3.8, duration: 0.1 } }}
+                >
+                    <NewsletterBanner />
+                </motion.div>
+            </div>
 
             <div className="absolute inset-0 z-0 w-full h-full">
                 <video
@@ -136,31 +101,35 @@ export function Hero() {
                 <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/50 to-black md:from-transparent" />
             </div>
 
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 flex justify-center md:justify-end">
-                <div className="text-center md:text-right max-w-2xl md:translate-x-12 md:-translate-y-10">
+            <BlackHole />
+
+            <div className="hero-leave relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 flex justify-center md:justify-end pointer-events-none">
+                <div ref={titleRef} className="hero-title text-center md:text-right max-w-2xl min-[1400px]:translate-x-12 md:-translate-y-10">
                     <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-bold tracking-tighter mb-4 md:mb-6 drop-shadow-2xl">
-                        <span 
+                        <span className="sr-only">{TITLE}</span>
+                        <span
                             ref={gdgRef}
-                            className="bg-clip-text text-transparent bg-gradient-to-br from-gray-100 to-gray-500"
-                        >
-                            
-                        </span>
+                            aria-hidden="true"
+                            className="scramble bg-clip-text text-transparent bg-gradient-to-br from-gray-100 to-gray-500"
+                        />
                     </h1>
 
-                    <p
-                        ref={vitRef}
-                        className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300 font-medium tracking-wide mb-3 md:mb-4"
-                    >
-                        
+                    <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300 font-medium tracking-wide mb-3 md:mb-4">
+                        <span className="sr-only">{COLLEGE}</span>
+                        <span ref={vitRef} aria-hidden="true" className="scramble" />
                     </p>
 
-                    <p
-                        ref={taglineRef}
-                        className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-400 font-light tracking-wider"
-                    >
-                        
+                    <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-400 font-light tracking-wider">
+                        <span className="sr-only">{TAGLINE}</span>
+                        <span ref={taglineRef} aria-hidden="true" className="scramble" />
                     </p>
                 </div>
+            </div>
+
+            <CtfTeaser />
+
+            <div className="hidden lg:block absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-white/40 text-sm tracking-wider animate-pulse pointer-events-none">
+                SCROLL TO EXPLORE ↓
             </div>
         </section>
     );

@@ -6,12 +6,19 @@
  *
  * start, end        Date and time in India, e.g. '2026-12-11T15:00:00+05:30'.
  * dateLabel         Optional text to show instead of the computed date.
+ * timeLabel         Optional text to show instead of the start and end time.
+ * calendarEnd       When the entry in people's calendar ends, if that is not `end`.
  * category          Drives the filter buttons.
  * recap             Two lines on what happened. Shown once the event is over.
+ * highlights        What we are proud of: a prize pool, a rank. Up to three short lines.
  * registrationLink  The Register button appears only while this is filled in.
  * detailsLink       The Details button.
  * sample            true = placeholder, never shown on the live site.
  */
+
+import { ctf } from '@/data/ctf'
+
+export const CTF_ID = 'ctf-2027'
 
 export const EVENT_CATEGORIES = [
 	'Workshops',
@@ -30,8 +37,11 @@ export type Event = {
 	start: string
 	end: string
 	dateLabel?: string
+	timeLabel?: string
+	calendarEnd?: string
 	description: string
 	recap?: string
+	highlights?: string[]
 	image: string
 	experience: string | null // null if not applicable or duration does not make sense
 	participants: string | null // null until we know the number
@@ -47,29 +57,31 @@ export const CHAPTER_PAGE =
 const CHAPTER_EVENT =
 	'https://gdg.community.dev/events/details/google-gdg-on-campus-vishwakarma-institute-of-technology-pune-india-presents-'
 
-// Cloudinary sends each photo already resized and compressed
+// Cloudinary sends each photo already resized and compressed. fl_strip_profile leaves out the
+// colour profile some phones add, which costs the graphics chip an extra step while scrolling.
 const photo = (path: string) =>
-	`https://res.cloudinary.com/da62knsgf/image/upload/f_auto,q_auto,w_1000/${path}`
+	`https://res.cloudinary.com/da62knsgf/image/upload/f_auto,fl_strip_profile,q_auto,w_1000/${path}`
 const chapterPhoto = (id: string) =>
 	`https://res.cloudinary.com/startup-grind/image/upload/c_fill,w_960,h_640,f_auto,g_center,q_auto/v1/gcs/platform-data-goog/events/${id}`
 
 export const events: Event[] = [
 	{
-		id: 'sample-next-event',
-		sample: true,
-		title: 'Build with Gemini',
-		subtitle: 'Hands-on AI workshop',
-		category: 'Workshops',
-		start: '2027-01-16T10:00:00+05:30',
-		end: '2027-01-16T13:00:00+05:30',
-		description:
-			'A hands-on morning building a small app with the Gemini API, from the first prompt to a working demo. Bring a laptop.',
-		image: '/gallery/blackhole.webp',
-		experience: '3 HOURS',
+		// everything about the contest itself is in data/ctf.ts
+		id: CTF_ID,
+		title: ctf.title,
+		subtitle: 'National-level cyber contest',
+		category: 'Hackathons',
+		start: `${ctf.rounds[0].from}T00:00:00+05:30`,
+		end: `${ctf.rounds[1].to}T23:59:59+05:30`,
+		calendarEnd: `${ctf.rounds[0].to}T23:59:59+05:30`,
+		timeLabel: '24 hours per round',
+		description: ctf.about,
+		image: '/media/ctf-card.webp',
+		experience: '24 HOURS PER ROUND',
 		participants: null,
-		location: 'New Seminar Hall',
-		registrationLink: CHAPTER_PAGE,
-		detailsLink: CHAPTER_PAGE,
+		location: 'Online, the final on site',
+		registrationLink: ctf.site || undefined,
+		detailsLink: '/ctf',
 	},
 	{
 		id: 'flo-state-2026',
@@ -144,7 +156,8 @@ export const events: Event[] = [
 		end: '2026-01-19T23:59:00+05:30',
 		description:
 			'A flagship open-innovation hackathon where students identify real-world problems and build impactful solutions using Google technologies.',
-		recap: 'Students from across India took on real-world problems with Google technologies. Ranked #1 in India for registrations and submissions.',
+		recap: 'Students from across India took on real-world problems with Google technologies.',
+		highlights: ['#1 in India in registrations and submissions', '₹20K prize pool'],
 		image: '/achievements/hov.webp',
 		experience: null,
 		participants: '1000+',
@@ -161,7 +174,8 @@ export const events: Event[] = [
 		dateLabel: 'OCT, 2025',
 		description:
 			'A month long series of workshops and hands-on labs focused on Google Cloud technologies, covering topics such as cloud fundamentals, data engineering, and machine learning on Google Cloud Platform.',
-		recap: 'A month of workshops and hands-on labs on Google Cloud, with 100+ completions and Tier-1 recognition for the chapter.',
+		recap: 'A month of workshops and hands-on labs on Google Cloud.',
+		highlights: ['Recognised as a Tier-1 chapter', '100+ Google Cloud completions'],
 		image: photo('v1768413293/IMG_8180_d5doh8.jpg'),
 		experience: null,
 		participants: '100+',
@@ -177,7 +191,8 @@ export const events: Event[] = [
 		end: '2025-04-12T23:59:00+05:30',
 		description:
 			'A creative tech competition combining design, storytelling, and technology, encouraging participants to build innovative projects within a fixed theme.',
-		recap: 'Seven days of AI short films on a fixed theme, mixing design, storytelling and technology for a ₹50K+ prize pool.',
+		recap: 'Seven days of AI short films on a fixed theme, mixing design, storytelling and technology.',
+		highlights: ['₹50K+ prize pool'],
 		image: '/achievements/create.webp',
 		experience: '7 DAYS',
 		participants: '1000+',
@@ -216,6 +231,23 @@ export const events: Event[] = [
 		experience: '3 DAYS',
 		participants: '700+',
 		location: '1325-1328 Bibwewadi Campus',
+		detailsLink: CHAPTER_PAGE,
+	},
+	{
+		id: 'tensor-fiesta-2024',
+		title: 'Tensor Fiesta',
+		subtitle: 'AI and ML hackathon',
+		category: 'Hackathons',
+		start: '2024-02-20T14:00:00+05:30',
+		end: '2024-02-25T14:30:00+05:30',
+		description:
+			'A hackathon on artificial intelligence and machine learning, with one track on text analysis and one on contract analysis.',
+		recap: 'Teams built AI and machine learning projects in two tracks, text analysis and contract analysis.',
+		highlights: ['₹25K+ prize pool'],
+		image: '/achievements/tensorfiesta.webp',
+		experience: '5 DAYS',
+		participants: '200',
+		location: 'Room 1328 and online',
 		detailsLink: CHAPTER_PAGE,
 	},
 	{

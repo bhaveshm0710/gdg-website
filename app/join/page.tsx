@@ -6,8 +6,8 @@ import { APPLICATION_FORM, faq, recruitmentSteps } from '@/data/faq'
 
 export const metadata = pageMetadata(
 	'/join',
-	'Join Us',
-	'How recruitment works at GDG VIT Pune, and answers to common questions.',
+	'How to Join, Recruitment and FAQ',
+	'How to join Google Developer Groups at VIT Pune: when recruitment opens, which domains you can apply for, and answers to common questions.',
 )
 
 const STEP_COLORS = ['px-blue', 'px-red', 'px-green']

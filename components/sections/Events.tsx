@@ -110,6 +110,23 @@ function EventFacts({
 	)
 }
 
+/** The part that used to be a section of its own: ranks, prize pools, recognition. */
+function Highlights({ event, className }: { event: Event; className?: string }) {
+	if (!event.highlights) return null
+	return (
+		<ul className={cn('text-white font-semibold', className)}>
+			{event.highlights.map((line) => (
+				<li key={line} className="flex gap-2">
+					<span aria-hidden="true" className="opacity-50">
+						→
+					</span>
+					{line}
+				</li>
+			))}
+		</ul>
+	)
+}
+
 function EventLinks({ event, past }: { event: Event; past: boolean }) {
 	const button =
 		'flex-1 py-3 px-4 rounded-2xl border backdrop-blur-lg text-white text-sm font-bold tracking-wider uppercase transition-all active:scale-95 hover:-translate-y-1 hover:border-white/60 hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] flex items-center justify-center gap-2'
@@ -188,13 +205,15 @@ export function Events() {
 		if (isMobile || !wheel) return
 
 		const last = events.length - 1
+		// the wheel lets go this much before the end of the section
+		const space = parseFloat(getComputedStyle(wheel).paddingBottom)
 		let frame = 0
 		let previousTime = 0
 		let position = NaN
 
 		const tick = (time: number) => {
 			const rect = wheel.getBoundingClientRect()
-			const range = rect.height - window.innerHeight
+			const range = rect.height - window.innerHeight - space
 			const progress = Math.min(Math.max(-rect.top / range, 0), 1)
 			const goal = progress * last
 			// Same half-second ease-out the cards always had
@@ -208,7 +227,8 @@ export function Events() {
 
 			// On smaller laptops the container starts at the screen edge, which cut
 			// the active card off; nudge the circle just enough to show all of it.
-			const nudge = window.innerWidth < 1400 ? 64 : 0
+			const width = window.innerWidth
+			const nudge = width < 1280 ? 124 : width < 1400 ? 64 : 0
 			cardRefs.current.forEach((card, index) => {
 				if (!card) return
 				const { x, y, scale, opacity, zIndex } = cardPosition(
@@ -260,7 +280,7 @@ export function Events() {
 		<div
 			role="group"
 			aria-label="Filter events"
-			className="flex gap-2 overflow-x-auto hide-scrollbar lg:justify-center px-4 lg:px-0"
+			className="flex gap-2 overflow-x-auto hide-scrollbar px-4 lg:pl-32 lg:pr-0 xl:justify-center xl:pl-0"
 		>
 			{['All', ...EVENT_CATEGORIES].map((name) => (
 				<button
@@ -352,7 +372,7 @@ export function Events() {
 				className={`${
 					isMobile
 						? 'relative overflow-visible'
-						: 'sticky top-0 h-screen overflow-hidden'
+						: 'sticky top-0 h-screen overflow-hidden pt-10'
 				} flex items-center justify-center`}
 			>
 				{!isMobile && (
@@ -390,26 +410,33 @@ export function Events() {
 												key={event.id}
 												className="w-full flex-shrink-0 px-4"
 											>
-												<div className="relative h-[600px] rounded-3xl overflow-hidden border border-white/10 bg-white/5 shadow-[0_25px_80px_rgba(0,0,0,0.6)]">
+												{/* at least 600 px; the longest text decides, and all cards follow */}
+												<div className="relative flex h-full min-h-[600px] flex-col justify-end rounded-3xl overflow-hidden border border-white/10 bg-white/5 shadow-[0_25px_80px_rgba(0,0,0,0.6)]">
 													<img
 														src={event.image}
 														alt=""
 														loading="lazy"
 														decoding="async"
-														className="w-full h-full object-cover"
+														className="absolute inset-0 w-full h-full object-cover"
 														style={{
 															filter: 'grayscale(100%) contrast(1.1)',
 														}}
 													/>
-													<div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-transparent" />
+													{/* more text reaches higher up, so the dark part does too */}
+													<div
+														className={cn(
+															'absolute inset-0 bg-gradient-to-t from-black via-black/80 to-transparent',
+															event.highlights && 'via-black/85 via-75%',
+														)}
+													/>
 
-													<div className="absolute bottom-0 left-0 right-0 p-6">
-													<h1 
+													<div className="relative p-6">
+													<h3 
 														className="text-4xl font-black mb-2 leading-tight"
 														style={{ color: eventColors[eventIndex] }}
 													>
 															{event.title}
-														</h1>
+														</h3>
 														<p className="text-lg italic font-light text-white/70 mb-4 uppercase">
 															{event.subtitle}
 														</p>
@@ -420,6 +447,10 @@ export function Events() {
 																	event.description)
 																: event.description}
 														</p>
+														<Highlights
+															event={event}
+															className="-mt-1 mb-4 text-sm leading-relaxed"
+														/>
 
 														<div className="flex items-center gap-2 mb-5 text-white/80">
 															<Calendar size={18} />
@@ -521,7 +552,7 @@ export function Events() {
 						</div>
 					) : (
 						/* Desktop Layout */
-						<div className="grid grid-cols-[320px_1fr_1fr] gap-12 items-center max-w-7xl mx-auto">
+						<div className="grid grid-cols-[200px_1.35fr_1fr] gap-8 xl:grid-cols-[320px_1fr_1fr] xl:gap-12 items-center max-w-7xl mx-auto pr-8 min-[1400px]:pr-0">
 							{/* Left: Rotating Carousel */}
 							<div className="relative h-[600px] flex items-center justify-center translate-x-2">
 								<div className="relative w-full h-full">
@@ -573,15 +604,15 @@ export function Events() {
 
 							{/* Center: Content Card */}
 							<div className="relative">
-								<div className="relative p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-white/30 hover:shadow-[0_0_40px_rgba(255,255,255,0.15)]">
+								<div className="relative p-8 [@media(max-height:720px)]:p-6 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-white/30 hover:shadow-[0_0_40px_rgba(255,255,255,0.15)]">
 									<div className="flex items-center gap-3 mb-4 text-xs font-bold uppercase tracking-widest text-white/60">
 										<span>{activePast ? 'Past' : 'Upcoming'}</span>
 										<span aria-hidden="true">/</span>
 										<span>{active.category}</span>
 									</div>
 
-									<h1
-										className="text-2xl md:text-5xl font-black mb-3 leading-tight"
+									<h3
+										className="text-2xl md:text-4xl xl:text-5xl [@media(max-height:720px)]:text-4xl font-black mb-3 leading-tight"
 										style={{
 											color: eventColors[
 												Math.min(
@@ -592,7 +623,7 @@ export function Events() {
 										}}
 									>
 										{active.title}
-									</h1>
+									</h3>
 									<p className="text-sm md:text-lg italic font-light text-white/70 mb-6 uppercase">
 										{active.subtitle}
 									</p>
@@ -607,6 +638,10 @@ export function Events() {
 													active.description)
 												: active.description}
 										</p>
+										<Highlights
+											event={active}
+											className="mt-3 leading-relaxed"
+										/>
 									</div>
 
 									<EventFacts
@@ -618,15 +653,30 @@ export function Events() {
 
 							{/* Right: Preview Card */}
 							<div className="relative w-full max-w-md mx-auto">
-								<div className="relative h-[min(650px,calc(100vh-150px))] rounded-3xl overflow-hidden border border-white/10 bg-white/5 shadow-[0_25px_80px_rgba(0,0,0,0.6)] transition-all duration-300 hover:border-white/30 hover:shadow-[0_0_50px_rgba(255,255,255,0.2)]">
-									<img
-										src={active.image}
-										alt={active.title}
-										className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+								<div className="relative h-[min(650px,calc(100vh-180px))] rounded-3xl overflow-hidden border border-white/10 bg-white/5 shadow-[0_25px_80px_rgba(0,0,0,0.6)] transition-all duration-300 hover:border-white/30 hover:shadow-[0_0_50px_rgba(255,255,255,0.2)]">
+									{/* The next and the previous poster wait underneath, already
+									    loaded, so one fades into the other */}
+									<div
+										className="absolute inset-0 transition-transform duration-500 hover:scale-105"
 										style={{
 											filter: 'grayscale(100%) contrast(1.1)',
 										}}
-									/>
+									>
+										{events.map((event, index) =>
+											Math.abs(index - activeIndex) > 1 ? null : (
+												<img
+													key={event.id}
+													src={event.image}
+													alt={event === active ? event.title : ''}
+													decoding="async"
+													className={cn(
+														'absolute inset-0 w-full h-full object-cover transition-opacity duration-300',
+														event !== active && 'opacity-0',
+													)}
+												/>
+											),
+										)}
+									</div>
 									<div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
 
 									<div className="absolute bottom-0 left-0 right-0 p-4 md:p-8">
@@ -646,12 +696,6 @@ export function Events() {
 				</div>
 			</div>
 
-			{/* Scroll Indicator */}
-			{!isMobile && atStart && (
-				<div className="fixed bottom-8 left-1/2 -translate-x-1/2 text-white/40 text-sm tracking-wider z-50 animate-pulse">
-					SCROLL TO EXPLORE ↓
-				</div>
-			)}
 			</div>
 		</div>
 	)

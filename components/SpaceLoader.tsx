@@ -1,6 +1,8 @@
 'use client'
 import Image from 'next/image'
 import React, { useState } from 'react'
+import { CockpitButtons } from '@/components/CockpitButtons'
+import { WarmUp } from '@/components/WarmUp'
 import { launchesIn, nextEvent } from '@/lib/events'
 
 // Reusable SpaceLoader Component
@@ -31,6 +33,7 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 	const [showVideo, setShowVideo] = useState(false)
 	const [videoPlaying, setVideoPlaying] = useState(false)
 	const [fadeOut, setFadeOut] = useState(false)
+	const [reply, setReply] = useState('AWAITING CONFIRMATION...')
 	// null until the browser has measured the screen
 	const [isMobile, setIsMobile] = useState<boolean | null>(null)
 	// The page is prerendered, so the date-based line waits for the browser's clock
@@ -95,13 +98,16 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 	}, [isMobile, duration])
 
 	return (
-		<div className="fixed inset-0 overflow-hidden bg-black">
+		<div className="intro fixed inset-0 overflow-hidden bg-black">
 			<link
 				rel="preload"
 				as="image"
 				href="/media/spaceship.webp"
 				media="(min-width: 769px)"
 			/>
+			{/* Gets the effects of the home page ready. It waits while the warp video plays, and does
+			    what is left while the screen fades to black. */}
+			<WarmUp paused={showVideo && !fadeOut} />
 			<div
 				className={`absolute inset-0 transition-opacity duration-700 ${
 					fadeOut ? 'opacity-0' : 'opacity-100'
@@ -260,7 +266,7 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 												<span className="text-[#a9c7a9]">
 													{'>'}
 												</span>{' '}
-												AWAITING CONFIRMATION...
+												<span aria-live="polite">{reply}</span>
 											</div>
 										</div>
 
@@ -320,6 +326,10 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 								)}
 							</div>
 						</div>
+
+						{isMobile === false && !showVideo && (
+							<CockpitButtons onSay={setReply} />
+						)}
 					</>
 				)}
 			</div>

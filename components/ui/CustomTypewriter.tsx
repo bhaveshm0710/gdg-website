@@ -25,8 +25,12 @@ export function CustomTypewriter({ text, speed = 50, className = '' }: CustomTyp
 
   return (
     <p className={className}>
-      {displayedText}
-      {currentIndex < text.length && <span className="animate-pulse">|</span>}
+      {/* the whole text for search engines and screen readers, the typing for the eyes */}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {displayedText}
+        {currentIndex < text.length && <span className="animate-pulse">|</span>}
+      </span>
     </p>
   );
 }

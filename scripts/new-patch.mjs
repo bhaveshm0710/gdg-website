@@ -5,7 +5,7 @@ const code = randomBytes(9).toString('base64url')
 const hash = createHash('sha256').update(code).digest('hex')
 console.log(`
 Link for the QR code (keep it secret until the event):
-  https://gdgvitpune.com/patches#claim-${code}
+  https://www.gdgvitpune.com/patches#claim-${code}
 
 Line for data/patches.ts:
   codeHash: '${hash}',

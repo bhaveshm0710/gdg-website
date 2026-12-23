@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { faq, recruitmentSteps } from '@/data/faq'
 import { projects } from '@/data/projects'
-import { DOMAINS, coreTeam, groupByDomain, pastTeam } from '@/data/team'
+import { DOMAINS, coreTeam, groupByDomain } from '@/data/team'
 import { eventDate, launchesIn, pastEvents, upcomingEvents } from '@/lib/events'
 import { lockScroll, unlockScroll } from '@/lib/smoothScroll'
 
@@ -19,7 +19,6 @@ const HELP = `Commands
   events      what is coming up and what we have done
   next        the next mission
   team        who runs the chapter
-  team past   last year's core team
   projects    what we have built
   join        how to get in
   faq         common questions
@@ -27,6 +26,7 @@ const HELP = `Commands
   newsletter  read the latest editions
   verify      check a certificate
   patches     your mission patches
+  pass        get your boarding pass
   clear       wipe the screen
   exit        back to the site`
 
@@ -57,17 +57,15 @@ function run(line: string): Reply {
 				text: `UPCOMING\n${upcoming.map(row).join('\n') || '  nothing announced yet'}\n\nPAST\n${pastEvents().map(row).join('\n')}`,
 			}
 		}
-		case 'team': {
-			const team = rest[0] === 'past' ? pastTeam : coreTeam
+		case 'team':
 			return {
-				text: `CORE TEAM ${team.term}\n${groupByDomain(team.members)
+				text: `CORE TEAM ${coreTeam.term}\n${groupByDomain(coreTeam.members)
 					.map(
 						(g) =>
 							`\n${DOMAINS[g.domain]}\n${g.members.map((m) => `  ${m.name.padEnd(22)}${m.role}`).join('\n')}`,
 					)
 					.join('\n')}`,
 			}
-		}
 		case 'projects':
 			return {
 				text: projects
@@ -95,6 +93,8 @@ function run(line: string): Reply {
 			return { text: 'Opening the newsletter...', go: '/newsletter' }
 		case 'verify':
 			return { text: 'Opening certificate check...', go: '/verify' }
+		case 'pass':
+			return { text: 'Printing your boarding pass...', go: '/boarding-pass' }
 		case 'patches':
 			return { text: 'Opening your patches...', go: '/patches' }
 		case 'home':

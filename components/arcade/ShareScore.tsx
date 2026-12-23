@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { drawSky, shareImage } from '@/lib/shareImage'
+import { SITE_URL } from '@/lib/site'
 
 /** Draws a 1080x1920 picture that fits an Instagram story. */
-async function storyImage(game: string, score: string): Promise<File> {
+async function storyImage(game: string, score: string) {
 	const canvas = document.createElement('canvas')
 	canvas.width = 1080
 	canvas.height = 1920
@@ -13,15 +15,7 @@ async function storyImage(game: string, score: string): Promise<File> {
 	)
 	await document.fonts.load(`60px ${retro}`).catch(() => {})
 
-	ctx.fillStyle = '#000'
-	ctx.fillRect(0, 0, 1080, 1920)
-	for (let i = 0; i < 260; i++) {
-		ctx.globalAlpha = 0.2 + Math.random() * 0.8
-		ctx.fillStyle = ['#fff', '#fff', '#a9c7ff', '#ffe6a9'][i % 4]
-		const size = Math.random() < 0.85 ? 4 : 8
-		ctx.fillRect(Math.random() * 1080, Math.random() * 1920, size, size)
-	}
-	ctx.globalAlpha = 1
+	drawSky(ctx)
 	ctx.textAlign = 'center'
 
 	const line = (text: string, y: number, size: number, color: string) => {
@@ -36,11 +30,7 @@ async function storyImage(game: string, score: string): Promise<File> {
 	line(score, 980, 130, '#F9AB00')
 	line('CAN YOU BEAT IT?', 1200, 44, '#fff')
 	line('gdgvitpune.com/arcade', 1560, 40, '#a9c7a9')
-
-	const blob = await new Promise<Blob>((resolve) =>
-		canvas.toBlob((result) => resolve(result!), 'image/png'),
-	)
-	return new File([blob], 'gdg-arcade.png', { type: 'image/png' })
+	return canvas
 }
 
 export function ShareScore({
@@ -55,7 +45,7 @@ export function ShareScore({
 	line: string
 }) {
 	const [copied, setCopied] = useState(false)
-	const url = `https://gdgvitpune.com/arcade#${gameId}`
+	const url = `${SITE_URL}/arcade#${gameId}`
 	const text = `${line} in the GDG VIT Pune Arcade. Can you beat it?`
 
 	const share = async () => {
@@ -69,20 +59,8 @@ export function ShareScore({
 		}
 	}
 
-	const story = async () => {
-		const file = await storyImage(game, score)
-		try {
-			if (navigator.canShare?.({ files: [file] }))
-				return await navigator.share({ files: [file] })
-		} catch {
-			return
-		}
-		const link = document.createElement('a')
-		link.href = URL.createObjectURL(file)
-		link.download = file.name
-		link.click()
-		setTimeout(() => URL.revokeObjectURL(link.href), 5000)
-	}
+	const story = async () =>
+		shareImage(await storyImage(game, score), 'gdg-arcade.png')
 
 	const secondary =
 		'px px-metal'

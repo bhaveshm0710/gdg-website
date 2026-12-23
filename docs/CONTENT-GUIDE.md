@@ -4,8 +4,9 @@ Every list on the site comes from one file in `data/`. Edit the file, push, and 
 
 | To change | Edit |
 | --- | --- |
-| Events, countdown, calendar links, recaps | `data/events.ts` |
-| Core team, past team, alumni | `data/team.ts` |
+| Events, countdown, calendar links, recaps, prizes and ranks | `data/events.ts` |
+| Capture the Flag: dates, topics, the contest's website, team size, venue | `data/ctf.ts` |
+| Core team | `data/team.ts` |
 | Newsletter issues | `data/newsletters.ts` |
 | Weekly trivia | `data/trivia.ts` |
 | Projects | `data/projects.ts` |
@@ -15,15 +16,27 @@ Every list on the site comes from one file in `data/`. Edit the file, push, and 
 | Mission patches | `data/patches.ts` |
 | Arcade questions | `data/arcade.ts` |
 | Event-day projector screen | `public/mission-control.json` |
+| Hints of the signal hunt | `lib/signals.ts` |
+| What the cockpit buttons say | `components/CockpitButtons.tsx` |
+| What the astronaut says | `components/Astronaut.tsx` |
 
 Entries marked `sample: true` (or `draft: true` for a newsletter) are never shown on the live site. You see them with `npm run dev`, or in a build with `NEXT_PUBLIC_SHOW_SAMPLES=1`.
 
 ## Before every event
 
 1. Add it to `data/events.ts` with its start, end, place and registration link. The countdown, the calendar button and the "next mission" line in the cockpit follow by themselves.
-2. Replace the photo and write a two-line `recap` after the event. It moves from Upcoming to Past on its own when it ends.
+2. Replace the photo and write a two-line `recap` after the event. A prize pool or a rank goes into `highlights`. It moves from Upcoming to Past on its own when it ends.
 3. Optional patch: run `node scripts/new-patch.mjs`, paste the hash into `data/patches.ts`, and show the QR code at the venue.
 4. Optional projector screen: fill in `public/mission-control.json` and remove `"sample": true`. Open `/mission-control` on the projector. It checks the file every 30 seconds, so a push during the event appears once the site has redeployed.
+
+## Capture the Flag 2027
+
+Everything is in `data/ctf.ts`. The poster, the `/ctf` page, the intro, the events wheel and the calendar link read it.
+
+1. **Open registration:** the contest and its registration get their own website on a subdomain. Paste its address into `site`, for example `https://ctf.gdgvitpune.com`. Every "Registration opens soon" turns into "Register your team" and leads there, and the button says "Go to the contest" once round 1 is on. Keep the `/ctf` page: people and Google find the contest there. Let the contest's website link back to it.
+2. **When they are decided:** fill in `teamSize` and `venue`, and set `datesFinal` to `true`. Write the venue with its full address: Google only lists events that take place somewhere, not online ones.
+3. **If a date moves:** change `from`, `to` and `dates` of that round. The picture for link previews, `public/media/ctf-share.jpg`, has the dates written on it, so make a new one too.
+4. Registration closes by itself after the first day of round 1, and the poster leaves the home page after round 2. Then write a `recap` for the event in `data/events.ts`.
 
 ## Every week
 
@@ -41,17 +54,24 @@ The issue goes out on the same day each week. One person owns each section.
 1. Copy the newest weekly entry in `data/newsletters.ts`, raise the number and `slug`, and fill in the text.
 2. Content Creation checks it. The Web team removes `draft: true` and pushes.
 3. Send subscribers only the link, for example `gdgvitpune.com/newsletter/edition-5`.
+4. Add next week's question to `data/trivia.ts`. Its `week` is the Monday it starts.
 
 For an issue made as a PDF, set `driveLink` (shared as "anyone with the link") and list what is inside in `contents`, for example `{ page: 2, title: 'Your first open source pull request' }`. The archive shows the first page of the PDF as the cover by itself.
 
 ## How the added pages should look
 
 The newsletter, Join and trivia use our printed newsletter: squared paper, the four-colour tile strip, pixel headings. The Arcade, Verify, Patches and Mission Control use the metal and the monitor from the cockpit intro. Both are in `components/pixel.tsx` and the `px`, `paper`, `plate` and `monitor` classes in `app/globals.css`. Reuse them for new pages instead of glass cards, gradients or icon tiles.
-4. Add next week's question to `data/trivia.ts`. Its `week` is the Monday it starts.
 
 ## New team
 
-Use a Google Form with name, role, domain, photo, LinkedIn and a one-line intro. For each person, save the photo at about 760 px wide as `.webp` in `public/team/` and add one entry to `data/team.ts`. When a team finishes its year, move its entries to `pastTeam`.
+Use a Google Form with name, role, domain, photo, LinkedIn and a one-line intro. For each person, save the photo at about 760 px wide as `.webp` in `public/team/` and add one entry to `data/team.ts`. When a new team starts, replace the entries and change `term`.
+
+## Being found on Google
+
+1. After the new version is live, open Google Search Console, choose Sitemaps, and send in `sitemap.xml`. Then use "URL inspection" on the home page and on `/ctf`, and press "Request indexing".
+2. In Vercel, under Domains, make the step from `gdgvitpune.com` to `www.gdgvitpune.com` permanent (308). It is temporary (307) now.
+3. Ask the college to link to us from vit.edu, and let the old site, gdscvitpune.netlify.app, forward to this one.
+4. Link the page itself in posts, for example `gdgvitpune.com/ctf`, not only the Instagram post.
 
 ## Keys
 

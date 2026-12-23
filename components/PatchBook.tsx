@@ -1,10 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { SAMPLE_CODE, patches, type Patch } from '@/data/patches'
+import { HuntAgain } from '@/components/HuntAgain'
+import { PatchArt, SIGNAL_PATCH } from '@/components/PatchArt'
+import { SAMPLE_CODE, patches } from '@/data/patches'
 import { SHOW_SAMPLES, withoutHiddenSamples } from '@/lib/samples'
+import { useHunter, useSignals } from '@/lib/signals'
 import { readStore, writeStore } from '@/lib/store'
-import { cn } from '@/lib/utils'
 
 const all = withoutHiddenSamples(patches)
 
@@ -17,67 +19,12 @@ const sha256 = async (text: string) =>
 		.map((byte) => byte.toString(16).padStart(2, '0'))
 		.join('')
 
-function PatchArt({ patch, owned }: { patch: Patch; owned: boolean }) {
-	const color = owned ? patch.color : '#6b7280'
-	return (
-		<svg
-			viewBox="0 0 200 200"
-			role="img"
-			aria-label={`${patch.event} patch${owned ? '' : ', not collected yet'}`}
-			className={cn('w-full max-w-[180px]', !owned && 'opacity-40')}
-		>
-			<circle cx="100" cy="100" r="96" fill="#05070f" />
-			<circle
-				cx="100"
-				cy="100"
-				r="90"
-				fill="none"
-				stroke={color}
-				strokeWidth="7"
-				strokeDasharray="7 3"
-			/>
-			<circle cx="100" cy="100" r="80" fill="none" stroke={color} strokeWidth="1.5" />
-			{[
-				[52, 56, 2.2],
-				[146, 48, 1.8],
-				[158, 122, 2.2],
-				[44, 128, 1.6],
-				[120, 36, 1.4],
-				[78, 160, 1.8],
-			].map(([x, y, r]) => (
-				<circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#fff" opacity=".85" />
-			))}
-			<circle cx="100" cy="92" r="33" fill={color} />
-			<ellipse
-				cx="100"
-				cy="92"
-				rx="60"
-				ry="13"
-				fill="none"
-				stroke="#fff"
-				strokeWidth="3"
-				transform="rotate(-16 100 92)"
-			/>
-			<path d="M67 92a33 33 0 0 1 66 0z" fill={color} />
-			<text
-				x="100"
-				y="154"
-				textAnchor="middle"
-				fill="#fff"
-				fontSize="21"
-				fontWeight="800"
-				letterSpacing="2"
-			>
-				{patch.short}
-			</text>
-		</svg>
-	)
-}
-
 export function PatchBook() {
 	const [owned, setOwned] = useState<string[] | null>(null)
 	const [name, setName] = useState('')
 	const [message, setMessage] = useState('')
+	const signals = useSignals().length
+	const hunter = useHunter()
 
 	useEffect(() => {
 		// Runs on load and whenever a scanned link changes the address
@@ -169,6 +116,23 @@ export function PatchBook() {
 						at the venue.
 					</p>
 				)}
+
+				<div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 border-t-4 border-dotted border-white/25 pt-8">
+					<div className="w-36">
+						<PatchArt patch={SIGNAL_PATCH} owned={hunter} />
+					</div>
+					<div className="max-w-md">
+						<h2 className="font-pixel text-4xl">
+							{hunter ? 'Signal Hunter' : 'A secret patch'}
+						</h2>
+						<p className="mt-1 leading-relaxed text-white/85">
+							{hunter
+								? 'You found all five signals. Not many people do.'
+								: `This one is not from an event. Five lost signals are hidden on the home page, and you have ${signals}.`}
+						</p>
+						{hunter && <HuntAgain />}
+					</div>
+				</div>
 			</div>
 			<p className="mt-6 text-sm text-white/80">
 				Patches are saved in this browser, on this device.

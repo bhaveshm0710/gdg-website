@@ -1,7 +1,7 @@
 /**
  * Sends a phone notification to everyone who tapped "Notify me".
  *
- *   node scripts/send-notification.mjs service-account.json "Hack-O-Verse is open" "Register before 5 Feb" https://gdgvitpune.com/#events
+ *   node scripts/send-notification.mjs service-account.json "Hack-O-Verse is open" "Register before 5 Feb" https://www.gdgvitpune.com/#events
  *
  * service-account.json: Firebase console > Project settings > Service accounts > Generate new
  * private key. Keep it on your own computer and never commit it.
@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs'
 
 const args = process.argv.slice(2).filter((arg) => arg !== '--dry-run')
 const dryRun = process.argv.includes('--dry-run')
-const [keyFile, title, body, link = 'https://gdgvitpune.com/#events'] = args
+const [keyFile, title, body, link = 'https://www.gdgvitpune.com/#events'] = args
 if (!keyFile || !title || !body) {
 	console.error(
 		'Usage: node scripts/send-notification.mjs <service-account.json> <title> <text> [link] [--dry-run]',

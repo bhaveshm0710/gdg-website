@@ -1,5 +1,6 @@
-import { events, type Event } from '@/data/events'
+import { CTF_ID, events, type Event } from '@/data/events'
 import { withoutHiddenSamples } from '@/lib/samples'
+import { SITE_URL } from '@/lib/site'
 
 const visible = withoutHiddenSamples(events)
 
@@ -11,6 +12,10 @@ export const upcomingEvents = (now = Date.now()) =>
 	visible
 		.filter((event) => !isPast(event, now))
 		.sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+
+/** The next event besides the CTF, which has its own poster on the home page. */
+export const nextSmallEvent = (now = Date.now()) =>
+	upcomingEvents(now).find((event) => event.id !== CTF_ID)
 
 /** Past events, most recent first. */
 export const pastEvents = (now = Date.now()) =>
@@ -50,6 +55,7 @@ export function eventDate(event: Event): string {
 
 /** '10:00 am - 1:00 pm IST' */
 export function eventTime(event: Event): string {
+	if (event.timeLabel) return event.timeLabel
 	const format = new Intl.DateTimeFormat('en-IN', {
 		timeZone: 'Asia/Kolkata',
 		hour: 'numeric',
@@ -64,8 +70,8 @@ export function googleCalendarUrl(event: Event): string {
 	const params = new URLSearchParams({
 		action: 'TEMPLATE',
 		text: `${event.title} | GDG VIT Pune`,
-		dates: `${stamp(event.start)}/${stamp(event.end)}`,
-		details: `${event.description}\n\n${event.detailsLink ?? 'https://gdgvitpune.com'}`,
+		dates: `${stamp(event.start)}/${stamp(event.calendarEnd ?? event.end)}`,
+		details: `${event.description}\n\n${new URL(event.detailsLink ?? '/', SITE_URL).href}`,
 		location: `${event.location}, Vishwakarma Institute of Technology, Pune`,
 		ctz: 'Asia/Kolkata',
 	})
@@ -73,7 +79,7 @@ export function googleCalendarUrl(event: Event): string {
 }
 
 /** 'TODAY', 'TOMORROW' or 'IN 26 DAYS', counted in calendar days in India. */
-export function launchesIn(event: Event, now = Date.now()): string {
+export function launchesIn(event: Pick<Event, 'start'>, now = Date.now()): string {
 	const day = (ms: number) => Math.floor((ms + 5.5 * 3600_000) / 86_400_000)
 	const days = day(Date.parse(event.start)) - day(now)
 	if (days <= 0) return 'TODAY'

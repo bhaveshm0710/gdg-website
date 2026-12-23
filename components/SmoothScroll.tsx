@@ -30,6 +30,25 @@ export default function SmoothScroll() {
 		}
 	}, [])
 
+	// Sections change height: another window size, an event filter, a photo that arrives late.
+	// The scroll effects below them have to know, so measure again a moment later.
+	useEffect(() => {
+		let height = 0
+		let timer: ReturnType<typeof setTimeout>
+		const observer = new ResizeObserver(() => {
+			const now = document.documentElement.scrollHeight
+			if (Math.abs(now - height) < 2) return
+			height = now
+			clearTimeout(timer)
+			timer = setTimeout(() => ScrollTrigger.refresh(true), 150) // true: not in the middle of a scroll
+		})
+		observer.observe(document.body)
+		return () => {
+			clearTimeout(timer)
+			observer.disconnect()
+		}
+	}, [])
+
 	// Links to a section of the page you are already on glide there
 	useEffect(() => {
 		const onClick = (e: MouseEvent) => {

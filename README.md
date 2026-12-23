@@ -7,7 +7,6 @@ This is a static website built with Next.js 15, Tailwind CSS v4, and Framer Moti
 - **Hero Section**: Cinematic black hole background with entrance animations.
 - **Mission Section**: Glassmorphism card on a nebula background.
 - **Events Section**: Neon-bordered cards with hover effects.
-- **Achievements Section**: Glowing icon cards.
 - **Projects Section**: List of projects with descriptions.
 - **Responsive Design**: Works on mobile and desktop.
 - **Animations**: Smooth scroll and entrance animations using Framer Motion.

@@ -315,10 +315,12 @@ export default function Galaxy({
 		function update(t: number) {
 			animateId = requestAnimationFrame(update)
 			if (t - lastFrame < FRAME_MS - 2) return
+			// On laptops the hero video hides the stars while the page is at the top. The very
+			// first picture is still drawn, so nothing has to be prepared when scrolling starts.
+			const hidden =
+				!isPhone && window.scrollY < 1 && document.getElementById('home')
+			if (hidden && lastFrame) return
 			lastFrame = t
-			// On laptops the hero video hides the stars while the page is at the top
-			if (!isPhone && window.scrollY < 1 && document.getElementById('home'))
-				return
 			if (!disableAnimation) {
 				program.uniforms.uTime.value = t * 0.001
 				program.uniforms.uStarSpeed.value =

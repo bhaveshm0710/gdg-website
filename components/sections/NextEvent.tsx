@@ -5,16 +5,20 @@ import { useCallback, useState } from 'react'
 import Link from 'next/link'
 import { Countdown } from '@/components/Countdown'
 import { NotifyButton } from '@/components/NotifyButton'
-import { eventDate, eventTime, googleCalendarUrl, nextEvent } from '@/lib/events'
+import { eventDate, eventTime, googleCalendarUrl, nextSmallEvent } from '@/lib/events'
+import { ctfAhead } from '@/lib/ctf'
 
 /** The next event with a live countdown, above the events wheel. */
 export function NextEvent() {
-	const [event, setEvent] = useState(() => nextEvent())
+	const [event, setEvent] = useState(() => nextSmallEvent())
 	const [started, setStarted] = useState(false)
 	const onStart = useCallback(() => {
 		setStarted(true)
-		setEvent(nextEvent())
+		setEvent(nextSmallEvent())
 	}, [])
+
+	// the CTF poster right above already says what is next
+	if (!event && ctfAhead()) return null
 
 	return (
 		<section

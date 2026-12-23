@@ -31,7 +31,7 @@ Contents: [1. Words you need](#1-words-you-need) · [2. Tools](#2-tools-and-why-
 | **React 19** | Builds the interface from components. |
 | **TypeScript** | Catches mistakes early, mainly in the data files the team edits. |
 | **Tailwind CSS 4** | Styling with short class names, for example `p-6` for padding. |
-| **GSAP + ScrollTrigger** | Animations tied to scrolling: the achievement cards and the sideways gallery. |
+| **GSAP + ScrollTrigger** | Animations tied to scrolling: the sideways gallery. |
 | **Lenis** | The soft, gliding scroll. |
 | **OGL** | A small WebGL library that draws the star background on the graphics card. |
 | **Framer Motion** | Small enter and exit animations, such as the phone menu. |
@@ -49,7 +49,7 @@ Built into the browser, so no package needed: `IntersectionObserver`, `requestAn
 | `app/` | One folder per page, plus `app/api/` for server code | Next.js requires this |
 | `components/` | The visible pieces | Reused across pages |
 | `components/sections/` | Sections of the home page | Same as the original project |
-| `data/` | Events, team, newsletters, trivia, FAQ, projects, games, patches, certificates | The team edits content here without touching the design |
+| `data/` | Events, Capture the Flag, team, newsletters, trivia, FAQ, projects, games, patches, certificates | The team edits content here without touching the design |
 | `lib/` | Helpers with no visuals: dates, scrolling, saving | One place for each rule |
 | `scripts/` | Small programs you run by hand | Making a patch code, sending a notification |
 | `public/` | Images, videos, icons | Served as they are |
@@ -72,7 +72,7 @@ This part changes how the original effects run, not how they look.
 | Intro star background | 4.5 MB GIF | 3.9 MB video (`space-loop.mp4`) |
 | Cockpit picture | 0.97 MB PNG | 0.70 MB WebP |
 
-- **How:** the videos were compressed again with ffmpeg. Team, gallery and achievement photos were resized and saved as WebP, which is smaller than PNG or JPG at similar quality.
+- **How:** the videos were compressed again with ffmpeg. Team, gallery and event photos were resized and saved as WebP, which is smaller than PNG or JPG at similar quality.
 - **Why a phone version:** a phone screen cannot show the extra detail of the 1080p file. `Hero.tsx` picks the file with `matchMedia('(max-width: 767px)')`.
 - **Why a poster image:** `poster` shows a still picture until the video starts, so there is no black gap.
 
@@ -105,28 +105,37 @@ This part changes how the original effects run, not how they look.
 - **The circle:** `cardPosition()` uses `Math.cos` and `Math.sin` to place cards on a circle with a radius of 180 px, the same shape as before.
 - **The easing:** `1 - Math.exp(-time / 110)` covers a share of the remaining distance each frame. It uses real time, so it feels the same on 60 Hz and 144 Hz screens.
 - When the wheel has settled, the loop stops, so it uses nothing while you read.
+- **One section instead of two:** "Achievements" came right after the wheel and showed the same events again. Its ranks and prize pools are now the `highlights` of each event, and the page is four screens shorter.
 
-### 4.5 Achievements: `components/sections/Projects.tsx`
+### 4.5 Gallery: `components/sections/GallerySection.tsx`
 
-- **Problem:** its clean-up ran `ScrollTrigger.getAll().forEach(kill)`, which destroyed every section's scroll animations, not only its own.
-- **How:** everything is made inside `gsap.context(...)`, and `ctx.revert()` removes only what belongs to this section.
-- Cards completely hidden behind two others are switched off (`visibility: hidden`), because their heavy blur was still being drawn.
-
-### 4.6 Gallery: `components/sections/GallerySection.tsx`
-
+- **Problem:** its clean-up ran `ScrollTrigger.getAll().forEach(kill)`, which destroyed every section's scroll animations, not only its own. Now everything is made inside `gsap.context(...)`, and `ctx.revert()` removes only what belongs to this section.
+- **Staying in place** is done by CSS (`position: sticky` inside a tall section), not by GSAP's `pin`. With `pin`, the script calculated once where the section should stop. After the window changed size that number was wrong, and the gallery lay on top of other sections. With `sticky` the browser does it. The section is as much taller than the window as the row of photos is wider (`TRAVEL`), so one step down is one step sideways.
+- The first and the last photo stop in the middle of the screen.
 - The sideways distance is now a function, `x: () => -distance()`. With `invalidateOnRefresh`, a resize only re-measures it instead of rebuilding the animation.
 - The slide counter in the corner changes its text through a ref (`counterRef`), so the whole gallery is not redrawn for one number.
 
-### 4.7 Pausing what nobody sees: `lib/useOnScreen.ts`
+### 4.6 Pausing what nobody sees: `lib/useOnScreen.ts`
 
 Uses `IntersectionObserver`, a browser feature that reports when an element enters or leaves the screen. It is far cheaper than checking positions on every scroll. It pauses the hero video and the glowing circles in the home newsletter section, and it delays the GitHub request until you are close to it.
 
-### 4.8 Intro: `components/SpaceLoader.tsx`
+### 4.7 Intro: `components/SpaceLoader.tsx`
 
 - The warp video starts loading while the mission briefing is on screen, so "LET'S GO" plays it at once.
 - `WARP_TIMEOUT_MS = 7500`: on slow internet the site opens after 7.5 seconds instead of staying on a black screen.
 - It also opens if the video fails (`onError`).
 - One addition: the next event is shown in the briefing, with a Register button if there is a link.
+
+### 4.8 Getting the effects ready: `components/WarmUp.tsx`
+
+- **Problem:** the first time a browser meets a new kind of effect (a blur, a glow, a rounded photo) it stops for a moment to prepare the graphics chip. On a first visit that happened in the middle of scrolling.
+- **How:** while people read the mission briefing, a small copy of every effect is drawn, almost invisible (`opacity: 0.012`), one group after another. When the site opens, they are ready.
+- **Small and large samples:** most effects can be prepared with a small copy (`SMALL`). A few are drawn in another way at full size, such as the glass card of our mission, so those samples have their real size (`LARGE`).
+- **People who click at once:** the warm-up waits during the warp video, goes on while the screen fades to black, and `FinishWarmUp` draws what is left on the home page, if nobody has started to scroll.
+- **Result on a first visit to the laptop page:** the original site had 5.6 seconds of pauses in total while scrolling. After the first version of the warm-up it was between 0.5 and 1.2 seconds, and with the samples we have now it is less than 0.1.
+- **How we found the missing samples:** Chrome can record which graphics programs it builds and when (`chrome://tracing`, category `gpu.dawn`). Every pause while scrolling had the name of one program next to it.
+- **Photos:** two photos had a colour profile from the phone that took them, which needs one more graphics program. `fl_strip_profile` in their address lets Cloudinary leave it out. The colours stay the same.
+- If you add a new kind of effect to the home page, add a small sample of it to this file.
 
 ### 4.9 Why `transform` and `opacity`
 
@@ -149,14 +158,15 @@ Animations move things with `transform` and fade them with `opacity`. The graphi
 - The timer is in its own small component, so only four numbers are redrawn each second, not the section.
 - At zero it calls `onDone`, and the section changes to "Happening now".
 - With no event planned, it says so and offers the newsletter instead.
+- While the Capture the Flag is the only thing coming up, this block stays away: the poster above it says the same.
 
 ### 5.3 Filters: `Events.tsx`
 
-`allEvents.filter(event => event.category === category)`. Categories with no events are disabled. After filtering, `ScrollTrigger.refresh()` runs because the page height changed and the sections below must be measured again.
+`allEvents.filter(event => event.category === category)`. Categories with no events are disabled. After filtering, `ScrollTrigger.refresh()` runs because the page height changed and the sections below must be measured again. `SmoothScroll.tsx` does the same for every other change of the page height.
 
 ### 5.4 Team: `TeamSection.tsx`, `data/team.ts`
 
-`groupByDomain()` sorts people into their domains, so adding a person to the list is enough. The PDF asked for this grid. The member card design is the original one. The past team is a simple credits-style list.
+`groupByDomain()` sorts people into their domains, so adding a person to the list is enough. The PDF asked for this grid. The member card design is the original one.
 
 ### 5.5 Projects and GitHub activity: `ProjectShowcase.tsx`, `lib/github.ts`
 
@@ -169,6 +179,64 @@ The list of projects comes from `data/projects.ts`. The monitor below it loads o
 ### 5.7 Phone menu: `MobileMenu.tsx`
 
 Phones had no menu before. `useHideOnScroll()` hides the button while you scroll down and brings it back when you scroll up, so it does not cover headings. The Newsletter button moved to the left on phones to make room.
+
+### 5.8 Newsletter banner: `NewsletterBanner.tsx`
+
+An envelope with a rocket engine tows a waving banner, in place of the old button.
+
+- **The colours** of this banner and the arcade machine come from the top of the page: silver like the title, and orange like the glow around the black hole, only for fire and small lights. The first version used our four newsletter colours, which was too colourful next to the black hole. The letters `l`, `m`, `d` (metal) and `f`, `a`, `e` (fire) in `PixelArt.tsx` stand for these colours.
+- **The rocket** is written as rows of letters, one letter per pixel, for example `w` for white. `Pixels` in `PixelArt.tsx` turns each row into SVG rectangles, so there is no image to download.
+- **The wave:** each letter of the banner is its own piece. They all run the same small up-and-down animation, each starting a little after the one before it.
+- **Pointing at it** plays `tow-launch`: it leaves on the right and comes back from above. The words change while it is off the screen.
+- **The link does not move**, only the drawing inside it. If the link flew away, the pointer would lose it and the animation would flicker.
+- It only uses `transform` and `opacity`, and stands still for people who turned on "reduce motion".
+
+### 5.9 Arcade machine: `ArcadeMachine.tsx`
+
+A flying arcade machine next to the newsletter, so one click opens the games.
+
+- The game is a strip of twelve small pictures, like film. The screen is a window that shows one of them, and `steps(12)` moves the strip one picture at a time. That is a single animation the graphics chip does alone. Our first version animated the alien, ship and shot separately, and that cost speed on every frame.
+- Pointing at it makes it jump, and the sign changes to PLAY!
+- `.signs` in `app/globals.css` sets the size of both signs. They are smaller on phones, on small laptops, and everywhere once you scroll past the top, so they do not cover the filters and headings. Near the footer they fade out with the logo, because the footer has the same links.
+- `--art` and `--art-small` correct the size for Windows screens set to 125% or 150%. One pixel of the drawing is then always a whole number of screen pixels, so the edges stay sharp.
+
+### 5.10 Black hole you can hold: `BlackHole.tsx`
+
+Press and hold the black hole. Stars fall in, and the title bends towards it. After 1.8 seconds it throws out a burst of colour and the first signal.
+
+- **Finding the hole:** the video is cropped differently on every screen. `place()` repeats the arithmetic of `object-fit: cover`, so an invisible round button always sits on the hole.
+- **The stars** are drawn on a `canvas` at a third of the screen size and scaled up. That gives square pixels and a ninth of the work.
+- **The loop stops** when the last star is gone, so it costs nothing while nobody holds it.
+- **The title** only gets a `data-pull` mark on the section. CSS does the bending.
+
+### 5.11 Signal hunt: `lib/signals.ts`, `Signal.tsx`, `SignalHunt.tsx`
+
+Five glitching stars are hidden on the home page. Finding all of them gives a secret patch and a stamp on the boarding pass.
+
+- `lib/signals.ts` holds the list, the hints and what you found. It is saved in the browser.
+- `useSignals()` uses React's `useSyncExternalStore`. When one signal is caught, the note, the astronaut and the patch page all update without passing props around.
+- **Caught stars do not come back by themselves.** `HuntAgain.tsx` is the button "Hunt again" on the boarding pass and the patch page, and the astronaut offers the same. It hides all five again. `hunter` in the browser's storage remembers that you won before, so the patch and the stamp stay (`useHunter()`).
+- To move a signal, move its `<Signal id="..." />` line to another place in the section and change its hint.
+
+### 5.12 Astronaut: `Astronaut.tsx`
+
+Drifts down the right edge while you scroll. This uses the CSS property `animation-timeline: scroll(root)`: the browser ties the animation to the scroll position by itself, so none of our code runs while scrolling. In a browser without it, the astronaut floats in one place. It waves and says "Welcome to the GDGVerse!" once per visit, when the events arrive, so it does not cover our mission or the CTF poster. After that, every second tap gives a hint for the next signal.
+
+### 5.13 Cockpit buttons: `CockpitButtons.tsx`
+
+The intro is a picture, so its buttons did nothing. Invisible buttons now lie on top of the painted ones. Their positions are written as pixels of the picture and turned into percentages, and the box around them is cropped and zoomed like the picture, so they line up on every screen. The answers replace the last line on the monitor.
+
+`lib/beep.ts` makes the sounds with the browser's Web Audio. There are no sound files, and it only plays after a click.
+
+### 5.14 Capture the Flag: `CtfPoster.tsx`, `CtfScene.tsx`, `app/ctf/page.tsx`, `data/ctf.ts`
+
+- `data/ctf.ts` holds the dates, the texts and the address of the contest's website. All other places read it, so they can never disagree.
+- The picture is drawn by code, like the signs. `PLANET` is a curve with circuit lines on it. `FLAG` is one flag drawn six times, each time with its columns moved a little further along a sine wave. CSS shows the six pictures one after another, like a film.
+- The falling 0 and 1 only move with `transform`, and everything stops when the screen is out of sight (`useOnScreen`).
+- `roundStatus()` counts the days. The page is built once and read weeks later, so `useInBrowser()` waits for the visitor's clock.
+- `topics` is the list of challenge types on the `/ctf` page. While `datesFinal` is `false`, a line under the rounds says that the dates are tentative.
+- The contest and its registration will run on their own subdomain. `site` in `data/ctf.ts` is its address: empty means "Registration opens soon", filled in means every button leads there. During the contest thousands of people then use that server and not ours.
+- "Invite your team" opens WhatsApp with a ready message. The link shows `public/media/ctf-share.jpg` as its picture.
 
 ---
 
@@ -227,6 +295,10 @@ Phones had no menu before. `useHideOnScroll()` hides the button while you scroll
 ### Join: `app/join/page.tsx`
 Steps and questions come from `data/faq.ts`. When `APPLICATION_FORM` is empty the page says the form is closed; add the link and the button appears. The chat uses the same questions, so answers never disagree.
 
+### Boarding pass: `BoardingPass.tsx`, `lib/shareImage.ts`
+
+Type your name and get a ticket that fits an Instagram story. It is drawn on a `canvas` every time you type. The seat, gate and bar code are worked out from the name, so the same name always gets the same ticket. The name never leaves the browser. `shareImage()` opens the phone's share sheet, or downloads the picture on a laptop. The arcade uses the same function for scores.
+
 ### Verify a certificate: `VerifyForm.tsx`, `data/certificates.ts`
 - The page sends the ID to `/api/certificate` and gets back only that one certificate.
 - `import 'server-only'` makes the build fail if someone uses the list in a page. That keeps all names out of the visitor's browser.
@@ -271,8 +343,15 @@ Steps and questions come from `data/faq.ts`. When `APPLICATION_FORM` is empty th
 - The browser asks permission only after a tap. Firebase then gives a token, which is an address for that device, and we save it.
 - **Not working yet:** it needs the Firebase keys. Until then the button is hidden on the live site.
 
-### Search and sharing: `lib/pageMetadata.ts`, `app/sitemap.ts`
-Each page has its own title, description and link preview. The sitemap is made from the newsletter list, so new issues are added to it.
+### Search and sharing: `lib/site.ts`, `lib/pageMetadata.ts`, `PlainHome.tsx`, `app/sitemap.ts`, `app/robots.ts`
+Search engine optimisation (SEO) means: search engines can read the site, know who we are, and trust us.
+
+- **The words are there from the start.** The sections of the home page only exist after the intro, and many readers (link previews, AI assistants) do not run code, so all they got was the briefing. `PlainHome.tsx` now puts the same words behind the intro. It reads the same data files, so both always match. Visitors never see it.
+- **The title is never half written.** It scrambles in when the page opens, and Google once saved it as "Google DeveXDOO0DOXO". Now the real words are in the page and only a copy of them scrambles, see `lib/scramble.ts`.
+- **One address.** `SITE_URL` in `lib/site.ts` is used for every link to ourselves. The site opens at `www.gdgvitpune.com`, but the code used to name the address without `www`.
+- **The full name.** The title and description say "Vishwakarma Institute of Technology", because VIT is also the name of other colleges.
+- **Who we are.** The structured data in `app/layout.tsx` says that our Instagram, LinkedIn, GitHub, X and chapter page belong to us.
+- **Every page** has its own title, description and link preview. The sitemap is made from the newsletter list, so new issues are added to it. `robots.txt` tells search engines where it is.
 
 ---
 
@@ -342,4 +421,4 @@ Each page has its own title, description and link preview. The sitemap is made f
 
 **How was it tested?** 43 automatic checks in a real Chrome browser: playing the games, checking certificates, using the chat, menu and links. Screenshots on laptop and phone size were compared with the original. It has not been tested on a real phone yet.
 
-**What is not finished?** Firebase keys for notifications, a Gemini key for AI answers, the real next event and the team's details.
+**What is not finished?** Firebase keys for notifications, a Gemini key for AI answers, the registration form of the Capture the Flag and the team's details.

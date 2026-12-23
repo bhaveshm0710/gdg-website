@@ -1,5 +1,6 @@
 'use client'
 
+import { Signal } from '@/components/Signal'
 import { useEffect, useRef, useState } from 'react'
 import { Monitor } from '@/components/pixel'
 import { projects } from '@/data/projects'
@@ -31,6 +32,7 @@ export function ProjectShowcase() {
 
 	return (
 		<section id="projects" ref={sectionRef} className="relative py-24 px-4">
+			<Signal id="projects" className="left-[14%] top-6" />
 			<div className="max-w-6xl mx-auto">
 				<h2 className="text-4xl md:text-6xl font-bold text-center text-white">
 					Built by GDG

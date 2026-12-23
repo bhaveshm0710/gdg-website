@@ -54,9 +54,130 @@ html {
   50% { transform: scale(1.2); opacity: 0.3; }
 }
 
+/* The newsletter banner: whole-pixel steps, like the rest of the pixel art */
+@keyframes tow-wave {
+  0% { transform: translateY(0); }
+  25% { transform: translateY(-2px); }
+  50% { transform: translateY(0); }
+  75% { transform: translateY(2px); }
+}
+
+@keyframes tow-flame {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* off the right edge of the screen, then back in from above */
+@keyframes tow-launch {
+  0% { transform: translate(0, 0); animation-timing-function: ease-out; }
+  16% { transform: translate(-10px, 0); animation-timing-function: ease-in; }
+  50% { transform: translate(320px, -16px); animation-timing-function: step-end; }
+  51% { transform: translate(-150px, -120px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  100% { transform: translate(0, 0); }
+}
+
+/* The arcade game is a strip of film: every step shows the next picture */
+@keyframes arc-film {
+  to { transform: translateX(-100%); }
+}
+@keyframes arc-jump {
+  0% { transform: translateY(0); }
+  20% { transform: translateY(4px); }
+  50% { transform: translateY(-14px); }
+  75% { transform: translateY(2px); }
+}
+@keyframes blink {
+  0% { opacity: 1; }
+  60% { opacity: 0; }
+}
+
+/* The hidden signals: a slow pulse, then a short glitch */
+@keyframes signal-ghost {
+  0% { opacity: 0; }
+  70% { opacity: 1; transform: translateX(-1px); }
+  76% { opacity: 0; }
+  82% { opacity: 1; transform: translateX(1px); }
+  88%, 100% { opacity: 0; }
+}
+@keyframes signal-star {
+  0% { opacity: 0.55; }
+  35% { opacity: 1; }
+  70% { opacity: 0.35; }
+  76% { opacity: 1; }
+  88%, 100% { opacity: 0.55; }
+}
+@keyframes hero-leave {
+  to { opacity: 0; }
+}
+@keyframes corner-leave {
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes hunt-note {
+  from { transform: translateY(40px); opacity: 0; }
+}
+@keyframes patch-turn {
+  from { transform: rotateY(-540deg) scale(0.4); opacity: 0; }
+}
+@keyframes astronaut-flip {
+  to { transform: rotate(-360deg); }
+}
+/* Down the page and back and forth, tied to the scroll position */
+@keyframes astronaut-drift {
+  0% { transform: translate3d(0, 18vh, 0); }
+  12.5% { transform: translate3d(8px, 24vh, 0); }
+  25% { transform: translate3d(-8px, 30vh, 0); }
+  37.5% { transform: translate3d(8px, 36vh, 0); }
+  50% { transform: translate3d(-8px, 42vh, 0); }
+  62.5% { transform: translate3d(8px, 48vh, 0); }
+  75% { transform: translate3d(-8px, 54vh, 0); }
+  87.5% { transform: translate3d(8px, 60vh, 0); }
+  100% { transform: translate3d(0, 66vh, 0); }
+}
+@keyframes astronaut-tilt {
+  0%, 40%, 80% { transform: rotate(-13deg); }
+  20%, 60%, 100% { transform: rotate(13deg); }
+}
+@keyframes astronaut-wave {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(-1px, 1px); }
+}
+@keyframes astronaut-hello {
+  from { transform: scale(0); }
+}
+@keyframes hole-hint {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.95; }
+}
+@keyframes cockpit-call {
+  0%, 60%, 100% { opacity: 0; }
+  80% { opacity: 0.5; }
+}
+
 @keyframes ship-by {
   from { transform: translateX(-140px) rotate(90deg); }
   to { transform: translateX(110vw) rotate(90deg); }
+}
+
+@keyframes ctf-rain {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+
+/* six pictures of the flag next to each other, each 66 pixels wide */
+@keyframes ctf-flag {
+  to { transform: translateX(-396px); }
+}
+
+@keyframes ctf-jump {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translate(1px, -3px); }
+  40% { transform: translate(2px, -5px); }
+  60% { transform: translate(2px, -2px); }
+  75% { transform: translate(1px, 0); }
+}
+
+@keyframes ctf-teaser {
+  from { opacity: 0; transform: translateY(12px); }
 }
 
 @keyframes arcade-timer {
@@ -64,10 +185,33 @@ html {
   to { transform: scaleX(0); }
 }
 
+/* Windows often shows pages at 125% or 150%. One pixel of the pixel art is 3px, which is then
+   3.75 or 4.5 real pixels and looks uneven. These sizes make it a whole number again. */
+:root { --art: 1; --art-small: 0.6667; }
+@media (min-resolution: 1.2dppx) and (max-resolution: 1.3dppx) { :root { --art: 1.0667; --art-small: 0.8; } }
+@media (min-resolution: 1.45dppx) and (max-resolution: 1.55dppx) { :root { --art: 0.8889; --art-small: 0.6667; } }
+@media (min-resolution: 1.7dppx) and (max-resolution: 1.8dppx) { :root { --art: 0.9524; --art-small: 0.7619; } }
+
+/* The hero title while its letters scramble, see Hero.tsx */
+.scramble::before {
+    content: attr(data-text);
+}
+
+/* The words of the home page behind the intro, see PlainHome.tsx */
+.plain-home {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    overflow: hidden;
+    padding: 1.5rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .orb-breathe { animation: none; opacity: 0.25; }
   .ship-by { display: none; }
+  .tow *, .tow:hover .tow-flight, .arc *, .arc:hover *, .signal *, .hunt-note, .patch-turn,
+  .ctf-scene *, .ctf-teaser, .astronaut, .astronaut-body, .astronaut-flip, .astronaut-wave, .astronaut-hello, .hole-hint, .cockpit-call { animation: none !important; }
 }
 
 @layer utilities {
@@ -203,6 +347,152 @@ html {
     background: linear-gradient(transparent 50%, rgba(0, 0, 0, 0.22) 50%);
     background-size: 100% 4px;
   }
+
+  /* The newsletter banner: one plate per letter, each a beat behind the last */
+  .tow-piece {
+    position: relative;
+    flex: none;
+    width: 15px;
+    margin-right: -1px; /* overlap, so no hairline shows between two pieces */
+    height: 32px;
+    background: #e4e6eb;
+    border-block: 5px solid var(--plate);
+    color: #16161a;
+    font: 24px/22px var(--font-pixel-face), monospace;
+    text-align: center;
+    animation: tow-wave 1.2s step-end infinite;
+    animation-delay: calc(var(--i) * 120ms - 2.4s);
+  }
+  .tow-tail {
+    width: 13px;
+    border-color: #5d616b;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 82%, 34% 82%, 34% 66%, 67% 66%, 67% 34%, 34% 34%, 34% 18%, 0 18%);
+  }
+  .tow-rocket { animation: tow-wave 1.2s step-end infinite; }
+  .tow-flame { animation: tow-flame 260ms step-end infinite; }
+  .tow-launched { position: absolute; inset: 0; opacity: 0; }
+  .tow-idle, .tow-launched { transition: opacity 0s calc(var(--i) * 25ms); }
+
+  @media (hover: hover) {
+    .tow:hover .tow-flight { animation: tow-launch 1s both; }
+    .tow:hover .tow-piece { animation-duration: 0.6s; }
+    /* the words change while the banner is off the screen */
+    .tow:hover .tow-idle { opacity: 0; transition-delay: 500ms; }
+    .tow:hover .tow-launched { opacity: 1; transition-delay: 500ms; }
+  }
+
+  /* Both signs fit in one row on every screen: smaller where the menu or the filters need room */
+  .signs { transform-origin: top left; transform: scale(var(--art)); }
+  @media (max-width: 429px) { .signs { transform: scale(0.8); } }
+  @media (max-width: 359px) { .signs { transform: scale(0.66); } }
+  /* on phones the signs scroll away with the hero, so they stop moving there */
+  @media (max-width: 1023px) {
+    .signs[data-live='false'] * { animation-play-state: paused !important; }
+  }
+  /* on laptops they stay in the corner, and shrink there once the hero title is gone */
+  @media (min-width: 1024px) {
+    .signs { transform-origin: top right; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+    .signs[data-docked='true'] { transform: scale(var(--art-small)); }
+    /* the title fades before it slides under the logo and the signs */
+    @supports (animation-timeline: scroll()) {
+      .hero-leave { animation: hero-leave linear both; animation-timeline: scroll(root); animation-range: 5vh 45vh; }
+      /* the footer has all these links itself, so the logo and the signs make room for it */
+      .top-corner { animation: corner-leave linear both; animation-timeline: scroll(root); animation-range: calc(100% - 50vh) calc(100% - 30vh); }
+    }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .signs { transform: scale(var(--art-small)); }
+  }
+  .tow, .arc { position: relative; }
+  .tow::after, .arc::after { content: ''; position: absolute; inset: -8px -5px; } /* easier to tap */
+
+  /* The arcade machine: it hovers next to the newsletter, and its game plays itself */
+  .arc-body { animation: tow-wave 1.6s step-end infinite; }
+  .arc-play { opacity: 0; }
+  .arc-film { animation: arc-film 2.6s steps(12) infinite; }
+  @media (hover: hover) {
+    .arc:hover .arc-body { animation: arc-jump 0.7s; }
+    .arc:hover .arc-idle { opacity: 0; }
+    .arc:hover .arc-play { opacity: 1; animation: blink 0.7s step-end infinite; }
+  }
+
+  /* The black hole pulls the title while it is held */
+  .hero-title {
+    transform-origin: right center;
+    transition: transform 0.6s cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+  [data-pull] .hero-title {
+    transform: translateX(-5%) scaleX(1.12) skewY(5deg);
+    transition: transform 2.2s cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  @media (max-width: 767px) {
+    /* the title already fills a phone, so it bends without leaving the screen */
+    .hero-title { transform-origin: center; }
+    [data-pull] .hero-title { transform: translateX(-2%) scaleX(0.94) skewY(6deg); }
+  }
+  .hole { -webkit-touch-callout: none; touch-action: pan-y; }
+  .hole-hint {
+    position: absolute;
+    left: var(--hint-x, 50%);
+    top: 50%;
+    color: #fff;
+    font: 24px/1 var(--font-pixel-face), monospace;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  .hole-hint[data-on='true'] { animation: hole-hint 2.4s steps(6) infinite; opacity: 0.7; }
+
+  /* The CTF poster: code rain, the waving flag and the race to it */
+  .ctf-rain {
+    height: max-content;
+    color: #2d4a35;
+    font-size: 9px;
+    line-height: 2.4;
+    white-space: pre;
+    animation: ctf-rain linear infinite;
+  }
+  .ctf-flag { animation: ctf-flag 0.9s steps(6) infinite; }
+  .ctf-jump { animation: ctf-jump 1.8s step-end infinite; }
+  .ctf-late { animation-delay: -0.8s; }
+  .ctf-cursor {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-left: 0.8em;
+    vertical-align: -0.1em;
+    background: #ee8a3c;
+    animation: blink 1s step-end infinite;
+  }
+  .ctf-scene[data-live='false'] * { animation-play-state: paused; }
+  .ctf-teaser { animation: ctf-teaser 0.5s steps(6) 5.2s backwards; }
+  .ctf-teaser:hover { color: #ffa961; }
+
+  /* The signal hunt and the astronaut */
+  .signal-ghost { opacity: 0; animation: signal-ghost 2.4s step-end infinite; }
+  .signal-star { animation: signal-star 2.4s step-end infinite; }
+  .signal[data-live='false'] * { animation-play-state: paused; }
+  .hunt-note { animation: hunt-note 0.4s steps(6); }
+  .patch-turn { animation: patch-turn 1.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  .astronaut { transform: translateY(30vh); transition: opacity 0.4s, visibility 0.4s; }
+  .astronaut[data-on='false'] { opacity: 0; visibility: hidden; }
+  /* The browser moves it along with the scroll, without any code running. In a browser that
+     cannot do this yet, the astronaut floats in one place. */
+  @supports (animation-timeline: scroll()) {
+    .astronaut { animation: astronaut-drift linear both; animation-timeline: scroll(root); }
+    .astronaut-body { animation: astronaut-tilt linear both; animation-timeline: scroll(root); }
+  }
+  .astronaut-flip { animation: astronaut-flip 0.7s steps(8); }
+  .astronaut-wave { animation: astronaut-wave 0.5s step-end infinite; }
+  .astronaut-hello { transform-origin: right 30px; animation: astronaut-hello 0.35s steps(5) 0.4s both; }
+
+  /* Same crop and 1.05 zoom as the cockpit picture (1376 x 768, object-fit: cover) */
+  .cockpit-controls {
+    width: max(100vw, 179.17vh);
+    aspect-ratio: 1376 / 768;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  .cockpit-call { opacity: 0; animation: cockpit-call 2.4s steps(8) 3s infinite; }
 
   .ship-by {
     animation: ship-by 2.2s linear both;

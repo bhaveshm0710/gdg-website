@@ -5,18 +5,20 @@ import { AnimatePresence, motion } from 'framer-motion'
 import Link from 'next/link'
 import Image from 'next/image'
 import { lockScroll, scrollToElement, unlockScroll } from '@/lib/smoothScroll'
+import { ctfAhead } from '@/lib/ctf'
 import { useHideOnScroll } from '@/lib/useHideOnScroll'
 import { InstallButton } from '@/components/PwaSetup'
 
 const items = [
 	{ label: 'Home', href: '#home' },
 	{ label: 'Our Mission', href: '#mission' },
+	...(ctfAhead() ? [{ label: 'Capture the Flag', href: '#ctf' }] : []),
 	{ label: 'Events', href: '#events' },
-	{ label: 'Achievements', href: '#achievements' },
 	{ label: 'Projects', href: '#projects' },
 	{ label: 'Team', href: '#team' },
 	{ label: 'Arcade', href: '/arcade' },
 	{ label: 'Newsletter', href: '/newsletter' },
+	{ label: 'Boarding Pass', href: '/boarding-pass' },
 	{ label: 'Join Us', href: '/join' },
 	{ label: 'Contact', href: '#contact' },
 ]
