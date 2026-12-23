@@ -127,7 +127,7 @@ Uses `IntersectionObserver`, a browser feature that reports when an element ente
 
 ### 4.7 Intro: `components/SpaceLoader.tsx`
 
-- The warp video starts loading while the mission briefing is on screen, so "LET'S GO" plays it at once.
+- The warp video starts loading while the mission briefing is on screen, so "LET'S GO" plays it at once. When the intro closes, `attachWarp` takes the address away from the video, which stops the download. Before that, people who skipped the intro still downloaded a video they never saw, and the photos had to wait.
 - `WARP_TIMEOUT_MS = 7500`: on slow internet the site opens after 7.5 seconds instead of staying on a black screen.
 - It also opens if the video fails (`onError`).
 - One addition: the next event is shown in the briefing, with a Register button if there is a link.
@@ -185,6 +185,7 @@ Animations move things with `transform` and fade them with `opacity`. The graphi
 - **The row of planets** (`.route`) shows where you are and how much is left. `planets.png` has all ten planets in one picture, and `background-position` shows the right one. The rocket moves with `transform: translateX(...)`. Its box is as wide as one stop, so 100% is exactly one planet further. It turns round when you go back.
 - **LinkedIn and GitHub:** two small round signs on the edge of each photo (`.person-link`), at 7 and 5 o'clock, so they cover the shoulders and not the face. `moons.png` has three versions of them: with a link, under the mouse, and without a link. A sign without a link in `data/team.ts` is dimmer and opens nothing. It keeps the place until the link is there.
 - Hidden stops have `visibility: hidden`, so the Tab key and screen readers skip them.
+- **On a slow connection** the photos of this stop and its two neighbours load first, and all the others 1.5 seconds later (`allPhotos`). With 27 photos at once, everybody had to wait for all of them: 2.3 seconds with 4 Mbit/s, now about 0.5.
 - `memo` around `Person`: when the rocket flies on, React does not have to go through all 25 people again.
 - `groupByDomain()` sorts people into their domains, so adding a person to the list is enough.
 - **What we tried before:** a solar system with all people on one screen. The team found it too much at once, and too crowded for phones.

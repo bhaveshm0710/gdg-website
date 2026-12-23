@@ -41,19 +41,23 @@ function Planet({ domain }: { domain: Domain }) {
 }
 
 // memo: nobody has to be drawn again when the rocket flies on
-const Person = memo(function Person({ member }: { member: TeamMember }) {
+const Person = memo(function Person({ member, photo }: { member: TeamMember; photo: boolean }) {
 	const { name, role, image, hoverImage } = member
+	const [asked, setAsked] = useState(photo)
+	if (photo && !asked) setAsked(true) // a photo that is there stays there
 	return (
 		<li className="person">
 			<div className="person-photo">
-				<Image
-					src={image}
-					alt={`${name}, ${fullRole(member)} at GDG VIT Pune`}
-					fill
-					sizes="240px"
-					draggable={false}
-				/>
-				{hoverImage && (
+				{asked && (
+					<Image
+						src={image}
+						alt={`${name}, ${fullRole(member)} at GDG VIT Pune`}
+						fill
+						sizes="240px"
+						draggable={false}
+					/>
+				)}
+				{asked && hoverImage && (
 					<Image
 						src={hoverImage}
 						alt=""
@@ -102,6 +106,7 @@ export function TeamSection() {
 	const onScreen = useOnScreen(ref, { rootMargin: '-30% 0px' })
 	const [{ active, back }, setStop] = useState({ active: 0, back: false })
 	const busyUntil = useRef(0)
+	const [allPhotos, setAllPhotos] = useState(false)
 
 	const stay = () => {
 		busyUntil.current = performance.now() + BUSY_MS
@@ -115,6 +120,14 @@ export function TeamSection() {
 		[],
 	)
 	const { rowRef, dragged, area } = useSwipe((by) => flyTo((active + by + COUNT) % COUNT))
+
+	// The photos of this stop and the ones next to it come first. The others follow a moment later,
+	// so that nobody on a slow connection has to wait for all of them.
+	useEffect(() => {
+		if (!onScreen) return
+		const timer = setTimeout(() => setAllPhotos(true), 1500)
+		return () => clearTimeout(timer)
+	}, [onScreen])
 
 	// On to the next stop, but not while a visitor is busy with this one
 	useEffect(() => {
@@ -195,7 +208,11 @@ export function TeamSection() {
 								>
 									<ul>
 										{members.map((member) => (
-											<Person key={member.name} member={member} />
+											<Person
+												key={member.name}
+												member={member}
+												photo={allPhotos || Math.abs(away) <= 1}
+											/>
 										))}
 									</ul>
 								</div>

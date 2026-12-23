@@ -77,6 +77,18 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 		finish(350)
 	}, [finish])
 
+	// When the intro closes, the warp video stops loading too. Otherwise people who skip it would
+	// still download all of it, and the photos of the site would have to wait.
+	const attachWarp = React.useCallback((video: HTMLVideoElement) => {
+		warpRef.current = video
+		video.src = '/media/warp.mp4'
+		return () => {
+			warpRef.current = null
+			video.removeAttribute('src')
+			video.load()
+		}
+	}, [])
+
 	const handleMissionStart = () => {
 		setShowVideo(true)
 		// The video has been loading since the briefing appeared
@@ -224,8 +236,7 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 								}`}
 							>
 								<video
-									ref={warpRef}
-									src="/media/warp.mp4"
+									ref={attachWarp}
 									preload="auto"
 									playsInline
 									onPlaying={() => setVideoPlaying(true)}
