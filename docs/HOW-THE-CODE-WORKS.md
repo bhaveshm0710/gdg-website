@@ -185,7 +185,7 @@ Animations move things with `transform` and fade them with `opacity`. The graphi
 - **The row of planets** (`.route`) shows where you are and how much is left. `planets.png` has all ten planets in one picture, and `background-position` shows the right one. The rocket moves with `transform: translateX(...)`. Its box is as wide as one stop, so 100% is exactly one planet further. It turns round when you go back.
 - **LinkedIn and GitHub:** two small round signs on the edge of each photo (`.person-link`), at 7 and 5 o'clock, so they cover the shoulders and not the face. `moons.png` has three versions of them: with a link, under the mouse, and without a link. A sign without a link in `data/team.ts` is dimmer and opens nothing. It keeps the place until the link is there.
 - Hidden stops have `visibility: hidden`, so the Tab key and screen readers skip them.
-- **On a slow connection** the photos of this stop and its two neighbours load first, and all the others 1.5 seconds later (`allPhotos`). With 27 photos at once, everybody had to wait for all of them: 2.3 seconds with 4 Mbit/s, now about 0.5.
+- **On a slow connection** the video of the black hole uses the whole connection, and every photo has to queue behind it. So the three photos of the leads load together with the page (`early`, 55 KB). The photos of this stop and its two neighbours come next, and all the others 1.5 seconds after you arrive (`allPhotos`).
 - `memo` around `Person`: when the rocket flies on, React does not have to go through all 25 people again.
 - `groupByDomain()` sorts people into their domains, so adding a person to the list is enough.
 - **What we tried before:** a solar system with all people on one screen. The team found it too much at once, and too crowded for phones.

@@ -40,8 +40,16 @@ function Planet({ domain }: { domain: Domain }) {
 	)
 }
 
+type PersonProps = {
+	member: TeamMember
+	/** False as long as the photo may wait. */
+	photo: boolean
+	/** Loads the photo together with the page, not only when the section is near. */
+	early: boolean
+}
+
 // memo: nobody has to be drawn again when the rocket flies on
-const Person = memo(function Person({ member, photo }: { member: TeamMember; photo: boolean }) {
+const Person = memo(function Person({ member, photo, early }: PersonProps) {
 	const { name, role, image, hoverImage } = member
 	const [asked, setAsked] = useState(photo)
 	if (photo && !asked) setAsked(true) // a photo that is there stays there
@@ -54,6 +62,7 @@ const Person = memo(function Person({ member, photo }: { member: TeamMember; pho
 						alt={`${name}, ${fullRole(member)} at GDG VIT Pune`}
 						fill
 						sizes="240px"
+						loading={early ? 'eager' : 'lazy'}
 						draggable={false}
 					/>
 				)}
@@ -121,8 +130,8 @@ export function TeamSection() {
 	)
 	const { rowRef, dragged, area } = useSwipe((by) => flyTo((active + by + COUNT) % COUNT))
 
-	// The photos of this stop and the ones next to it come first. The others follow a moment later,
-	// so that nobody on a slow connection has to wait for all of them.
+	// So that nobody on a slow connection has to wait, the leads load with the page. Then come the
+	// photos of this stop and the ones next to it, and a moment later all the others.
 	useEffect(() => {
 		if (!onScreen) return
 		const timer = setTimeout(() => setAllPhotos(true), 1500)
@@ -212,6 +221,7 @@ export function TeamSection() {
 												key={member.name}
 												member={member}
 												photo={allPhotos || Math.abs(away) <= 1}
+												early={index === 0}
 											/>
 										))}
 									</ul>
