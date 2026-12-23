@@ -1,6 +1,5 @@
 import { faq } from '@/data/faq'
 import { DOMAINS, coreTeam } from '@/data/team'
-import { projects } from '@/data/projects'
 import { newsletters } from '@/data/newsletters'
 import { SITE_URL } from '@/lib/site'
 import { eventDate, pastEvents, upcomingEvents } from '@/lib/events'
@@ -12,7 +11,7 @@ export function siteFacts(): string {
 			list
 				.map(
 					(e) =>
-						`- ${e.title} (${e.category}), ${eventDate(e)}, ${e.location}. ${e.recap ?? e.description}${e.highlights ? ` ${e.highlights.join('. ')}.` : ''}${e.registrationLink ? ` Register: ${new URL(e.registrationLink, SITE_URL).href}` : ''}`,
+						`- ${e.title}, ${eventDate(e)}, ${e.location}. ${e.description}${e.highlights ? ` ${e.highlights.join('. ')}.` : ''}${e.registrationLink ? ` Register: ${new URL(e.registrationLink, SITE_URL).href}` : ''}`,
 				)
 				.join('\n') || '- none announced yet'
 		}`
@@ -21,7 +20,6 @@ export function siteFacts(): string {
 		events('Upcoming events', upcomingEvents()),
 		events('Past events', pastEvents()),
 		`Core team ${coreTeam.term}:\n${coreTeam.members.map((m) => `- ${m.name}: ${m.role}, ${DOMAINS[m.domain]}`).join('\n')}`,
-		`Projects:\n${projects.map((p) => `- ${p.name}: ${p.description} ${p.github}`).join('\n')}`,
 		`Newsletter editions: ${newsletters
 			.filter((n) => !n.draft)
 			.map((n) => `${n.edition} "${n.title}" (${n.date})`)
@@ -61,7 +59,7 @@ export function answerFromSite(question: string): string {
 		)
 	})
 	if (event)
-		return `${event.title}, ${eventDate(event)}, ${event.location}. ${[event.recap ?? event.description, ...(event.highlights?.map((line) => `${line}.`) ?? [])].join(' ')}`
+		return `${event.title}, ${eventDate(event)}, ${event.location}. ${[event.description, ...(event.highlights?.map((line) => `${line}.`) ?? [])].join(' ')}`
 
 	const person = coreTeam.members.find((m) =>
 		words(m.name).some((word) => asked.includes(word)),

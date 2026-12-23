@@ -5,8 +5,8 @@ import { readStore, writeStore } from '@/lib/store'
 export const SIGNALS = [
 	{ id: 'blackhole', hint: 'Hold the black hole at the top until it gives one back.' },
 	{ id: 'mission', hint: 'One is flickering near our mission.' },
-	{ id: 'projects', hint: 'One is just above the things we built.' },
 	{ id: 'team', hint: 'One is close to the people who run this.' },
+	{ id: 'gallery', hint: 'One is floating near our photos.' },
 	{ id: 'newsletter', hint: 'One is right under the newsletter.' },
 ] as const
 
@@ -16,7 +16,11 @@ const NONE: SignalId[] = []
 const listeners = new Set<() => void>()
 let found: SignalId[] | undefined
 
-const current = () => (found ??= readStore<SignalId[]>('signals', NONE))
+// a browser may still remember a star that has moved to another place since
+const current = () =>
+	(found ??= readStore<SignalId[]>('signals', NONE).filter((id) =>
+		SIGNALS.some((signal) => signal.id === id),
+	))
 
 const subscribe = (listener: () => void) => {
 	listeners.add(listener)

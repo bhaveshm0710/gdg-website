@@ -1,11 +1,10 @@
 import Link from 'next/link'
 import { CTF_PAGE, ctf } from '@/data/ctf'
 import { CHAPTER_PAGE } from '@/data/events'
-import { projects } from '@/data/projects'
 import { DOMAINS, coreTeam } from '@/data/team'
 import { newsletters } from '@/data/newsletters'
 import { ctfAhead } from '@/lib/ctf'
-import { eventDate, isPast, pastEvents, upcomingEvents } from '@/lib/events'
+import { eventDate, wheelEvents } from '@/lib/events'
 import { COLLEGE, MISSION } from '@/lib/site'
 
 const PAGES = [
@@ -61,30 +60,16 @@ export function PlainHome() {
 
 			<h2>Events</h2>
 			<ul>
-				{[...upcomingEvents(), ...pastEvents()].map((event) => (
+				{wheelEvents().map((event) => (
 					<li key={event.id}>
 						<h3>{event.title}</h3>
 						<p>
 							{event.subtitle}, {eventDate(event)}, {event.location}
 						</p>
 						<p>
-							{isPast(event)
-								? (event.recap ?? event.description)
-								: event.description}
+							{event.description}
 							{event.highlights && ` ${event.highlights.join('. ')}.`}
 						</p>
-					</li>
-				))}
-			</ul>
-
-			<h2>Built by GDG</h2>
-			<ul>
-				{projects.map((project) => (
-					<li key={project.name}>
-						<a href={project.github} tabIndex={-1}>
-							{project.name}
-						</a>
-						: {project.description}
 					</li>
 				))}
 			</ul>

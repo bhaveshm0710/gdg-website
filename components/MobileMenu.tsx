@@ -15,7 +15,6 @@ const items = [
 	{ label: 'Our Mission', href: '#mission' },
 	...(ctfAhead() ? [{ label: ctf.title, href: CTF_PAGE }] : []),
 	{ label: 'Events', href: '#events' },
-	{ label: 'Projects', href: '#projects' },
 	{ label: 'Team', href: '#team' },
 	{ label: 'Arcade', href: '/arcade' },
 	{ label: 'Newsletter', href: '/newsletter' },

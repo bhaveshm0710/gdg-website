@@ -1,6 +1,6 @@
 /**
- * Requiem CTF 2027, our Capture the Flag contest. The poster on the home page, the /requiem page, the intro, the events
- * wheel and the calendar link all read this file, so change a date only here.
+ * Requiem CTF 2027, our Capture the Flag contest. The poster on the home page, the /requiem page, the intro and
+ * the "Ask us" chat all read this file, so change a date only here.
  * The poster leaves the home page by itself after the last round.
  *
  * site      The contest's own website, where teams register and play, for example

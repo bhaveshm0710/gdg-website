@@ -8,7 +8,6 @@ import { Hero } from '@/components/sections/Hero';
 import { Mission } from '@/components/sections/Mission';
 import { CtfPoster } from '@/components/sections/CtfPoster';
 import { Events } from '@/components/sections/Events';
-import { ProjectShowcase } from '@/components/sections/ProjectShowcase';
 import { WeeklyTrivia } from '@/components/sections/WeeklyTrivia';
 import { MobileMenu } from '@/components/MobileMenu';
 import { AskGdg } from '@/components/AskGdg';
@@ -105,7 +104,6 @@ export function Home({ plainText }: { plainText: ReactNode }) {
         <Mission />
         <CtfPoster />
         <Events />
-        <ProjectShowcase />
         <TeamSection />
         <GallerySection />
         <WeeklyTrivia />

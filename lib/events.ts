@@ -1,6 +1,5 @@
-import { CTF_ID, events, type Event } from '@/data/events'
+import { events, type Event } from '@/data/events'
 import { withoutHiddenSamples } from '@/lib/samples'
-import { SITE_URL } from '@/lib/site'
 
 const visible = withoutHiddenSamples(events)
 
@@ -13,15 +12,15 @@ export const upcomingEvents = (now = Date.now()) =>
 		.filter((event) => !isPast(event, now))
 		.sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
 
-/** The next event besides the CTF, which has its own poster on the home page. */
-export const nextSmallEvent = (now = Date.now()) =>
-	upcomingEvents(now).find((event) => event.id !== CTF_ID)
-
 /** Past events, most recent first. */
 export const pastEvents = (now = Date.now()) =>
 	visible
 		.filter((event) => isPast(event, now))
 		.sort((a, b) => Date.parse(b.start) - Date.parse(a.start))
+
+/** What the events wheel shows, latest first. */
+export const wheelEvents = () =>
+	[...upcomingEvents(), ...pastEvents()].filter((event) => !event.ownSection)
 
 export const nextEvent = (now = Date.now()): Event | undefined =>
 	upcomingEvents(now)[0]
@@ -62,20 +61,6 @@ export function eventTime(event: Event): string {
 		minute: '2-digit',
 	})
 	return `${format.format(new Date(event.start))} - ${format.format(new Date(event.end))} IST`
-}
-
-export function googleCalendarUrl(event: Event): string {
-	const stamp = (iso: string) =>
-		new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g, '')
-	const params = new URLSearchParams({
-		action: 'TEMPLATE',
-		text: `${event.title} | GDG VIT Pune`,
-		dates: `${stamp(event.start)}/${stamp(event.calendarEnd ?? event.end)}`,
-		details: `${event.description}\n\n${new URL(event.detailsLink ?? '/', SITE_URL).href}`,
-		location: `${event.location}, Vishwakarma Institute of Technology, Pune`,
-		ctz: 'Asia/Kolkata',
-	})
-	return `https://calendar.google.com/calendar/render?${params}`
 }
 
 /** 'TODAY', 'TOMORROW' or 'IN 26 DAYS', counted in calendar days in India. */

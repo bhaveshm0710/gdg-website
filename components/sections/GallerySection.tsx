@@ -1,5 +1,6 @@
 'use client'
 
+import { Signal } from '@/components/Signal'
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { gsap } from 'gsap'
@@ -56,11 +57,13 @@ export function GallerySection() {
 
 	return (
 		<section
+			id="gallery"
 			ref={sectionRef}
 			className="relative"
 			style={{ height: `calc(100vh + ${TRAVEL})` }}
 		>
 			<div className="sticky top-0 h-screen overflow-hidden">
+			<Signal id="gallery" className="right-[14%] top-7 lg:right-[20%]" />
 			{/* Section Header */}
 			<div className="absolute top-0 left-0 right-0 z-10 pt-8 pb-4 pointer-events-none">
 				<div className="container mx-auto px-4">

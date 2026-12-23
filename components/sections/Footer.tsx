@@ -115,14 +115,6 @@ export function Footer({ isNewsletterPage = false }: { isNewsletterPage?: boolea
 							</li>
 							<li>
 								<Link
-									href="/#projects"
-									className="text-white hover:text-red-500 text-md transition-colors"
-								>
-									Projects
-								</Link>
-							</li>
-							<li>
-								<Link
 									href="/#team"
 									className="text-white hover:text-red-500 text-md transition-colors"
 								>

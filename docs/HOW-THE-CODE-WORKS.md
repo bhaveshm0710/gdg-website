@@ -49,12 +49,12 @@ Built into the browser, so no package needed: `IntersectionObserver`, `requestAn
 | `app/` | One folder per page, plus `app/api/` for server code | Next.js requires this |
 | `components/` | The visible pieces | Reused across pages |
 | `components/sections/` | Sections of the home page | Same as the original project |
-| `data/` | Events, Requiem CTF, team, newsletters, trivia, FAQ, projects, games, patches, certificates | The team edits content here without touching the design |
+| `data/` | Events, Requiem CTF, team, newsletters, trivia, FAQ, games, patches, certificates | The team edits content here without touching the design |
 | `lib/` | Helpers with no visuals: dates, scrolling, saving | One place for each rule |
 | `scripts/` | Small programs you run by hand | Making a patch code, sending a notification |
 | `public/` | Images, videos, icons | Served as they are |
 
-**The main idea:** content, logic and design are separate. The Execution team can add an event in `data/events.ts`, and it appears in the countdown, the wheel, the intro, the newsletter, the chat and the terminal, because all of them read that one file.
+**The main idea:** content, logic and design are separate. The Execution team can add an event in `data/events.ts`, and it appears in the wheel, the intro, the newsletter, the chat and the terminal, because all of them read that one file.
 
 ---
 
@@ -152,37 +152,28 @@ Animations move things with `transform` and fade them with `opacity`. The graphi
 - Each event has a real start and end time, such as `2027-01-16T10:00:00+05:30`. The `+05:30` means India time, so it is right for visitors in any country.
 - `upcomingEvents()` and `pastEvents()` compare the end time with now. An event moves to "past" by itself.
 - `eventDate()` uses `Intl.DateTimeFormat`, the browser's own date formatter, with `timeZone: 'Asia/Kolkata'`.
-- `googleCalendarUrl()` builds a link with the details filled in. No Google account or key is needed on our side.
 
-### 5.2 Next event and countdown: `NextEvent.tsx`, `Countdown.tsx`
+### 5.2 The events wheel: `Events.tsx`
 
-- The countdown calculates `target - now` every second. It does not subtract 1 each time, because a phone that sleeps would then show the wrong time.
-- The timer is in its own small component, so only four numbers are redrawn each second, not the section.
-- At zero it calls `onDone`, and the section changes to "Happening now".
-- With no event planned, it says so and offers the newsletter instead.
-- While Requiem CTF is the only thing coming up, this block stays away: the poster above it says the same.
+- **It looks like the original:** the wheel on the left, the text card in the middle, the poster on the right. Only what happens behind it is different.
+- `wheelEvents()` puts the latest event first, so nobody has to sort the list. Requiem CTF is left out with `ownSection`, because it has its own section above. The intro and the chat still know it.
+- The original asked React to redraw the section on every scroll step. Now each frame moves the cards directly, and React only works when another event reaches the middle.
+- `highlights` are the prize pools and ranks that used to have their own section below.
+- The Register button shows while `registrationLink` is filled in and the event is not over.
 
-### 5.3 Filters: `Events.tsx`
-
-`allEvents.filter(event => event.category === category)`. Categories with no events are disabled. After filtering, `ScrollTrigger.refresh()` runs because the page height changed and the sections below must be measured again. `SmoothScroll.tsx` does the same for every other change of the page height.
-
-### 5.4 Team: `TeamSection.tsx`, `data/team.ts`
+### 5.3 Team: `TeamSection.tsx`, `data/team.ts`
 
 `groupByDomain()` sorts people into their domains, so adding a person to the list is enough. The PDF asked for this grid. The member card design is the original one.
 
-### 5.5 Projects and GitHub activity: `ProjectShowcase.tsx`, `lib/github.ts`
-
-The list of projects comes from `data/projects.ts`. The monitor below it loads our latest commits from `/api/github`. The space is reserved with `min-h-[420px]`, so the page does not jump when they arrive.
-
-### 5.6 Trivia: `WeeklyTrivia.tsx`, `data/trivia.ts`
+### 5.4 Trivia: `WeeklyTrivia.tsx`, `data/trivia.ts`
 
 `currentTrivia()` picks the newest question whose Monday has started, so the team can add weeks ahead. Your answer is saved in the browser, so you answer once.
 
-### 5.7 Phone menu: `MobileMenu.tsx`
+### 5.5 Phone menu: `MobileMenu.tsx`
 
 Phones had no menu before. `useHideOnScroll()` hides the button while you scroll down and brings it back when you scroll up, so it does not cover headings. The Newsletter button moved to the left on phones to make room.
 
-### 5.8 Arcade and newsletter signs: `Signs.tsx`
+### 5.6 Arcade and newsletter signs: `Signs.tsx`
 
 Two small line drawings at the top right: an arcade machine and a letter. They replace the old newsletter button and lead to the games and the newsletter.
 
@@ -193,7 +184,7 @@ Two small line drawings at the top right: an arcade machine and a letter. They r
 - **On phones** they scroll away with the hero.
 - `--art-fine` corrects the size for Windows screens set to 125% or 175%. One pixel of the drawing is then always a whole number of screen pixels, so the lines stay sharp.
 
-### 5.10 Black hole you can hold: `BlackHole.tsx`
+### 5.7 Black hole you can hold: `BlackHole.tsx`
 
 Press and hold the black hole. Stars fall in, and the title bends towards it. After 1.8 seconds it throws out a burst of colour and the first signal.
 
@@ -202,7 +193,7 @@ Press and hold the black hole. Stars fall in, and the title bends towards it. Af
 - **The loop stops** when the last star is gone, so it costs nothing while nobody holds it.
 - **The title** only gets a `data-pull` mark on the section. CSS does the bending.
 
-### 5.11 Signal hunt: `lib/signals.ts`, `Signal.tsx`, `SignalHunt.tsx`
+### 5.8 Signal hunt: `lib/signals.ts`, `Signal.tsx`, `SignalHunt.tsx`
 
 Five glitching stars are hidden on the home page. Finding all of them gives a secret patch and a stamp on the boarding pass.
 
@@ -211,17 +202,17 @@ Five glitching stars are hidden on the home page. Finding all of them gives a se
 - **Caught stars do not come back by themselves.** `HuntAgain.tsx` is the button "Hunt again" on the boarding pass and the patch page, and the astronaut offers the same. It hides all five again. `hunter` in the browser's storage remembers that you won before, so the patch and the stamp stay (`useHunter()`).
 - To move a signal, move its `<Signal id="..." />` line to another place in the section and change its hint.
 
-### 5.12 Astronaut: `Astronaut.tsx`
+### 5.9 Astronaut: `Astronaut.tsx`
 
 Drifts down the right edge while you scroll. This uses the CSS property `animation-timeline: scroll(root)`: the browser ties the animation to the scroll position by itself, so none of our code runs while scrolling. In a browser without it, the astronaut floats in one place. It waves and says "Welcome to the GDGVerse!" once per visit, when the events arrive, so it does not cover our mission or the CTF poster. After that, every second tap gives a hint for the next signal.
 
-### 5.13 Cockpit buttons: `CockpitButtons.tsx`
+### 5.10 Cockpit buttons: `CockpitButtons.tsx`
 
 The intro is a picture, so its buttons did nothing. Invisible buttons now lie on top of the painted ones. Their positions are written as pixels of the picture and turned into percentages, and the box around them is cropped and zoomed like the picture, so they line up on every screen. The answers replace the last line on the monitor.
 
 `lib/beep.ts` makes the sounds with the browser's Web Audio. There are no sound files, and it only plays after a click.
 
-### 5.14 Requiem CTF 2027: `CtfPoster.tsx`, `CtfScene.tsx`, `app/requiem/page.tsx`, `data/ctf.ts`
+### 5.11 Requiem CTF 2027: `CtfPoster.tsx`, `CtfScene.tsx`, `app/requiem/page.tsx`, `data/ctf.ts`
 
 - The home page only has the name, one paragraph and two buttons: Register now and Learn more. Everything else is on `/requiem`. The old address `/ctf` leads there too, see `next.config.ts`.
 - `data/ctf.ts` holds the dates, the texts and the address of the contest's website. All other places read it, so they can never disagree.
@@ -308,6 +299,7 @@ Type your name and get a ticket that fits an Instagram story. It is drawn on a `
 
 ### Mission Control: `MissionControl.tsx`, `public/mission-control.json`
 - For the projector at a hackathon: countdown, announcements, leaderboard.
+- `Countdown.tsx` calculates `target - now` every second. It does not subtract 1 each time, because a computer that sleeps would then show the wrong time.
 - It reads the JSON file again every 30 seconds, so an update appears without touching the projector.
 - If the Wi-Fi drops, it keeps showing the last data.
 - `robots: { index: false }` keeps it out of Google.
@@ -317,7 +309,7 @@ Type your name and get a ticket that fits an Instagram story. It is drawn on a `
 ## 9. Extras
 
 ### Ask GDG chat: `AskGdg.tsx`, `AskGdgChat.tsx`, `lib/siteFacts.ts`
-- `siteFacts()` turns our events, team, projects and FAQ into plain text. Gemini is told to use only those facts, which makes invented answers less likely.
+- `siteFacts()` turns our events, team and FAQ into plain text. Gemini is told to use only those facts, which makes invented answers less likely.
 - `temperature: 0.2` asks for steady answers instead of creative ones.
 - Without a Gemini key, or if Gemini fails, `answerFromSite()` finds an answer by matching words. The chat always replies.
 - The key stays on the server and is never sent to the browser.
@@ -335,7 +327,7 @@ Type your name and get a ticket that fits an Instagram story. It is drawn on a `
 
 ### Notifications: `NotifyButton.tsx`, `lib/notify.ts`, `scripts/send-notification.mjs`
 - The browser asks permission only after a tap. Firebase then gives a token, which is an address for that device, and we save it.
-- **Not working yet:** it needs the Firebase keys. Until then the button is hidden on the live site.
+- **Not working yet:** it needs the Firebase keys. The button is also not on any page at the moment. To use it, put `<NotifyButton />` where people should see it.
 
 ### Search and sharing: `lib/site.ts`, `lib/pageMetadata.ts`, `PlainHome.tsx`, `app/sitemap.ts`, `app/robots.ts`
 Search engine optimisation (SEO) means: search engines can read the site, know who we are, and trust us.
@@ -355,13 +347,11 @@ Search engine optimisation (SEO) means: search engines can read the site, know w
 |---|---|---|
 | `/api/ask` | Answers a chat question | 12 a minute per visitor, 300 characters at most, 15-second limit on Gemini |
 | `/api/certificate` | Checks one ID | 20 a minute, which slows down guessing |
-| `/api/github` | Latest commits | Result shared for 30 minutes, because GitHub allows 60 calls an hour without a key |
 | `/api/notify` | Saves a notification token | 5 a minute, token format checked |
 | `/api/newsletter` | Saves an email | Was already there; unchanged |
 
 - **Why a server at all:** secret keys must not reach the browser, where anyone can read them.
 - **Rate limiting** (`lib/memoryRateLimit.ts`) counts requests per visitor in a `Map`. It is simple and needs no database. The limit: counts reset when the server restarts and are separate on each server.
-- **If GitHub is down**, a saved copy from 21 December 2026 is shown.
 - **For the notification token**, the hash of the token is used as its ID, so the same phone is never saved twice.
 
 ---
@@ -409,7 +399,7 @@ Search engine optimisation (SEO) means: search engines can read the site, know w
 
 **Can someone cheat in the arcade?** Yes, scores are kept in their own browser. That is why "Top arcade scores" in the newsletter are sent in and checked by a person.
 
-**What happens if Gemini, GitHub or Drive is down?** The chat answers from our data, the GitHub list shows a saved copy, and the cover is drawn. The page never breaks.
+**What happens if Gemini or Drive is down?** The chat answers from our data, and the cover is drawn. The page never breaks.
 
 **How do I add an event?** Copy an entry in `data/events.ts` and change the text. See [CONTENT-GUIDE.md](CONTENT-GUIDE.md).
 

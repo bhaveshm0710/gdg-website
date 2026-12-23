@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { faq, recruitmentSteps } from '@/data/faq'
-import { projects } from '@/data/projects'
 import { DOMAINS, coreTeam, groupByDomain } from '@/data/team'
 import { eventDate, launchesIn, pastEvents, upcomingEvents } from '@/lib/events'
 import { lockScroll, unlockScroll } from '@/lib/smoothScroll'
@@ -19,7 +18,6 @@ const HELP = `Commands
   events      what is coming up and what we have done
   next        the next mission
   team        who runs the chapter
-  projects    what we have built
   join        how to get in
   faq         common questions
   play        open the arcade (play math, reaction, guess or bug)
@@ -65,12 +63,6 @@ function run(line: string): Reply {
 							`\n${DOMAINS[g.domain]}\n${g.members.map((m) => `  ${m.name.padEnd(22)}${m.role}`).join('\n')}`,
 					)
 					.join('\n')}`,
-			}
-		case 'projects':
-			return {
-				text: projects
-					.map((p) => `${p.name}\n  ${p.description}\n  ${p.github}`)
-					.join('\n\n'),
 			}
 		case 'join':
 			return {

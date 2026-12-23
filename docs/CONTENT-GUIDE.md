@@ -4,12 +4,11 @@ Every list on the site comes from one file in `data/`. Edit the file, push, and 
 
 | To change | Edit |
 | --- | --- |
-| Events, countdown, calendar links, recaps, prizes and ranks | `data/events.ts` |
+| Events, prizes and ranks | `data/events.ts` |
 | Requiem CTF 2027: dates, topics, the contest's website, team size, venue | `data/ctf.ts` |
 | Core team | `data/team.ts` |
 | Newsletter issues | `data/newsletters.ts` |
 | Weekly trivia | `data/trivia.ts` |
-| Projects | `data/projects.ts` |
 | Gallery | `data/gallery.ts` |
 | Join page: questions, steps, form link | `data/faq.ts` |
 | Certificates | `data/certificates.ts` |
@@ -24,19 +23,19 @@ Entries marked `sample: true` (or `draft: true` for a newsletter) are never show
 
 ## Before every event
 
-1. Add it to `data/events.ts` with its start, end, place and registration link. The countdown, the calendar button and the "next mission" line in the cockpit follow by themselves.
-2. Replace the photo and write a two-line `recap` after the event. A prize pool or a rank goes into `highlights`. It moves from Upcoming to Past on its own when it ends.
+1. Add it to `data/events.ts` with its start, end, place and registration link. The wheel and the "next mission" line in the cockpit follow by themselves.
+2. After the event, replace the photo and check that `description` still fits. A prize pool or a rank goes into `highlights`. The event moves behind the upcoming ones on its own when it ends.
 3. Optional patch: run `node scripts/new-patch.mjs`, paste the hash into `data/patches.ts`, and show the QR code at the venue.
 4. Optional projector screen: fill in `public/mission-control.json` and remove `"sample": true`. Open `/mission-control` on the projector. It checks the file every 30 seconds, so a push during the event appears once the site has redeployed.
 
 ## Requiem CTF 2027
 
-Everything is in `data/ctf.ts`. The poster, the `/requiem` page, the intro, the events wheel and the calendar link read it.
+Everything is in `data/ctf.ts`. The poster, the `/requiem` page, the intro and the "Ask us" chat read it.
 
 1. **Open registration:** the contest and its registration get their own website on a subdomain. Paste its address into `site`, for example `https://ctf.gdgvitpune.com`. Every "Registration opens soon" goes away and "Register now" leads there, and the button says "Go to the contest" once round 1 is on. Until then, "Register now" on the home page opens the note on `/requiem` that says when it opens. Keep the `/requiem` page: people and Google find the contest there. Let the contest's website link back to it.
 2. **When they are decided:** fill in `teamSize` and `venue`, and set `datesFinal` to `true`. Write the venue with its full address: Google only lists events that take place somewhere, not online ones.
 3. **If a date moves:** change `from`, `to` and `dates` of that round. The picture for link previews, `public/media/ctf-share.jpg`, has the dates written on it, so make a new one too.
-4. Registration closes by itself after the first day of round 1, and the poster leaves the home page after round 2. Then write a `recap` for the event in `data/events.ts`.
+4. Registration closes by itself after the first day of round 1, and the poster leaves the home page after round 2. Then add the result to its `highlights` in `data/events.ts` and remove `ownSection`, so it joins the other events in the wheel.
 
 ## Every week
 
@@ -83,7 +82,6 @@ Set these in the hosting settings. Without them the site still works, and only t
 | `NEXT_PUBLIC_FIREBASE_VAPID_KEY` | "Notify me" (Firebase console, Cloud Messaging, Web Push certificates) |
 | `GEMINI_API_KEY` | Gemini answers in Ask GDG. Without it, answers come from the site's own data by keyword |
 | `GEMINI_MODEL` | Optional, to pick another Gemini model |
-| `GITHUB_TOKEN` | Optional, raises GitHub's request limit for the "Latest work" wall |
 
 To notify everyone who tapped "Notify me", see the instructions at the top of `scripts/send-notification.mjs`.
 

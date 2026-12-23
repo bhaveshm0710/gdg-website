@@ -12,7 +12,6 @@ const navItems = [
 	{ label: 'Our Mission', href: '#mission' },
 	{ label: 'Events', href: '#events' },
 	{ label: 'Team', href: '#team' },
-	{ label: 'Projects', href: '#projects' },
 	{ label: 'Join Us', href: '/join' },
 	{ label: 'Contact', href: '#contact' },
 ]
@@ -23,8 +22,8 @@ export default function ExpandableNavbar({ showName = true }: { showName?: boole
 	const [isClosing, setIsClosing] = useState(false)
 	const [moveLogo, setMoveLogo] = useState(false)
 
-	const leftItems = navItems.slice(0, 4)
-	const rightItems = navItems.slice(4)
+	const leftItems = navItems.slice(0, 3)
+	const rightItems = navItems.slice(3)
 	const [hasClicked, setHasClicked] = useState(false)
 	const rotateTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 	const controls = useAnimation()

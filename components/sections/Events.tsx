@@ -2,26 +2,11 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import {
-	ArrowRight,
-	Calendar,
-	CalendarPlus,
-	ChevronLeft,
-	ChevronRight,
-} from 'lucide-react'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { EVENT_CATEGORIES, type Event } from '@/data/events'
-import {
-	eventDate,
-	googleCalendarUrl,
-	isPast,
-	pastEvents,
-	upcomingEvents,
-} from '@/lib/events'
+import { ArrowRight, Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
+import type { Event } from '@/data/events'
+import { eventDate, isPast, wheelEvents } from '@/lib/events'
 import { cn } from '@/lib/utils'
 import { generateRandomColorSequence } from '@/lib/colorUtils'
-import { scrollToElement } from '@/lib/smoothScroll'
-import { NextEvent } from './NextEvent'
 
 const isPhoneSize = () =>
 	typeof window !== 'undefined' && window.innerWidth < 1024
@@ -44,6 +29,20 @@ function cardPosition(offset: number) {
 			Math.min(1, Math.max(0, 3.5 - distance)),
 		zIndex: Math.round(100 - distance * 10),
 	}
+}
+
+// Some posters come from other servers. On a weak connection one can fail: try it once more,
+// and if that fails too, show the plain dark card instead of a broken picture.
+function onPosterError({ currentTarget: poster }: React.SyntheticEvent<HTMLImageElement>) {
+	if (poster.dataset.retried) {
+		poster.style.visibility = 'hidden'
+		return
+	}
+	poster.dataset.retried = 'true'
+	const { src } = poster
+	setTimeout(() => {
+		poster.src = src
+	}, 1500)
 }
 
 function EventFacts({
@@ -78,8 +77,8 @@ function EventFacts({
 					key={label}
 					className={cn(
 						'min-w-0',
-						// the venue is the long one: give it a full row on phones
-						compact && label === 'Venue' && 'col-span-2',
+						// three do not fit next to each other on phones: the venue gets its own row
+						compact && label === 'Venue' && facts.length === 3 && 'col-span-2',
 					)}
 				>
 					<div
@@ -127,12 +126,12 @@ function Highlights({ event, className }: { event: Event; className?: string }) 
 	)
 }
 
-function EventLinks({ event, past }: { event: Event; past: boolean }) {
+function EventLinks({ event }: { event: Event }) {
 	const button =
 		'flex-1 py-3 px-4 rounded-2xl border backdrop-blur-lg text-white text-sm font-bold tracking-wider uppercase transition-all active:scale-95 hover:-translate-y-1 hover:border-white/60 hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] flex items-center justify-center gap-2'
 	return (
 		<div className="flex flex-wrap gap-3">
-			{!past && event.registrationLink && (
+			{event.registrationLink && !isPast(event) && (
 				<a
 					href={event.registrationLink}
 					target="_blank"
@@ -140,18 +139,6 @@ function EventLinks({ event, past }: { event: Event; past: boolean }) {
 					className={cn(button, 'border-white/20 bg-white/5')}
 				>
 					Register
-				</a>
-			)}
-			{!past && (
-				<a
-					href={googleCalendarUrl(event)}
-					target="_blank"
-					rel="noopener noreferrer"
-					aria-label="Add to Google Calendar"
-					title="Add to Google Calendar"
-					className={cn(button, 'flex-none border-white/20 bg-white/5')}
-				>
-					<CalendarPlus size={18} />
 				</a>
 			)}
 			{event.detailsLink && (
@@ -169,15 +156,7 @@ function EventLinks({ event, past }: { event: Event; past: boolean }) {
 }
 
 export function Events() {
-	const [allEvents] = useState(() => [...upcomingEvents(), ...pastEvents()])
-	const [category, setCategory] = useState<string>('All')
-	const events = useMemo(
-		() =>
-			category === 'All'
-				? allEvents
-				: allEvents.filter((event) => event.category === category),
-		[allEvents, category],
-	)
+	const [events] = useState(wheelEvents)
 	const [activeIndex, setActiveIndex] = useState(0)
 	const [atStart, setAtStart] = useState(true)
 	const [isMobile, setIsMobile] = useState(isPhoneSize)
@@ -261,49 +240,7 @@ export function Events() {
 		}
 	}, [events, isMobile])
 
-	const chooseCategory = (next: string) => {
-		setCategory(next)
-		setActiveIndex(0)
-		// The section got shorter or longer: go to its start and let the pinned
-		// sections below measure their positions again.
-		requestAnimationFrame(() => {
-			if (!isMobile && wheelRef.current)
-				scrollToElement(wheelRef.current, { immediate: true, offset: 160 })
-			ScrollTrigger.refresh()
-		})
-	}
-
-	const active = events[Math.min(activeIndex, events.length - 1)]
-	const activePast = isPast(active)
-
-	const filters = (
-		<div
-			role="group"
-			aria-label="Filter events"
-			className="flex gap-2 overflow-x-auto hide-scrollbar px-4 lg:pl-32 lg:pr-0 xl:justify-center xl:pl-0"
-		>
-			{['All', ...EVENT_CATEGORIES].map((name) => (
-				<button
-					key={name}
-					type="button"
-					aria-pressed={category === name}
-					disabled={
-						name !== 'All' &&
-						!allEvents.some((event) => event.category === name)
-					}
-					onClick={() => chooseCategory(name)}
-					className={cn(
-						'flex-shrink-0 px !px-3 !pt-1 !pb-2 !text-xl',
-						category === name
-							? ''
-							: 'px-metal',
-					)}
-				>
-					{name}
-				</button>
-			))}
-		</div>
-	)
+	const active = events[activeIndex]
 
 	const handleTouchStart = (e: React.TouchEvent) => {
 		touchStartX.current = e.touches[0].clientX
@@ -347,7 +284,6 @@ export function Events() {
 
 	return (
 		<div id="events">
-			<NextEvent />
 			<div
 				ref={wheelRef}
 				className="relative pt-20 lg:pt-40 pb-10 lg:pb-32"
@@ -372,22 +308,16 @@ export function Events() {
 				className={`${
 					isMobile
 						? 'relative overflow-visible'
-						: 'sticky top-0 h-screen overflow-hidden pt-10'
+						: 'sticky top-0 h-screen overflow-hidden'
 				} flex items-center justify-center`}
 			>
-				{!isMobile && (
-					<div className="absolute top-6 left-0 right-0 z-[60]">
-						{filters}
-					</div>
-				)}
 				<div className="container mx-auto px-4">
 					{/* Mobile Swipeable Carousel */}
 					{isMobile ? (
 						<div className="mb-8">
-							<h2 className="text-4xl font-black text-white tracking-tighter mb-6 text-center">
+							<h2 className="text-4xl font-black text-white tracking-tighter mb-8 text-center">
 								EVENTS
 							</h2>
-							<div className="-mx-4 mb-6">{filters}</div>
 							<div className="relative">
 								<div
 									className="overflow-hidden"
@@ -414,6 +344,7 @@ export function Events() {
 												<div className="relative flex h-full min-h-[600px] flex-col justify-end rounded-3xl overflow-hidden border border-white/10 bg-white/5 shadow-[0_25px_80px_rgba(0,0,0,0.6)]">
 													<img
 														src={event.image}
+														onError={onPosterError}
 														alt=""
 														loading="lazy"
 														decoding="async"
@@ -422,13 +353,8 @@ export function Events() {
 															filter: 'grayscale(100%) contrast(1.1)',
 														}}
 													/>
-													{/* more text reaches higher up, so the dark part does too */}
-													<div
-														className={cn(
-															'absolute inset-0 bg-gradient-to-t from-black via-black/80 to-transparent',
-															event.highlights && 'via-black/85 via-75%',
-														)}
-													/>
+													{/* some posters are almost white, so the title needs a darker top */}
+													<div className="absolute inset-0 bg-gradient-to-t from-black via-black/85 via-75% to-black/55" />
 
 													<div className="relative p-6">
 													<h3 
@@ -442,10 +368,7 @@ export function Events() {
 														</p>
 
 														<p className="text-white/80 leading-relaxed mb-4 text-sm">
-															{isPast(event)
-																? (event.recap ??
-																	event.description)
-																: event.description}
+															{event.description}
 														</p>
 														<Highlights
 															event={event}
@@ -464,10 +387,7 @@ export function Events() {
 															compact
 															className="mb-5 pb-5 border-b border-white/10"
 														/>
-														<EventLinks
-															event={event}
-															past={isPast(event)}
-														/>
+														<EventLinks event={event} />
 													</div>
 												</div>
 											</div>
@@ -576,6 +496,7 @@ export function Events() {
 												>
 													<img
 														src={event.image}
+														onError={onPosterError}
 														alt=""
 														decoding="async"
 														className="w-full h-full object-cover"
@@ -605,21 +526,10 @@ export function Events() {
 							{/* Center: Content Card */}
 							<div className="relative">
 								<div className="relative p-8 [@media(max-height:720px)]:p-6 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-white/30 hover:shadow-[0_0_40px_rgba(255,255,255,0.15)]">
-									<div className="flex items-center gap-3 mb-4 text-xs font-bold uppercase tracking-widest text-white/60">
-										<span>{activePast ? 'Past' : 'Upcoming'}</span>
-										<span aria-hidden="true">/</span>
-										<span>{active.category}</span>
-									</div>
-
 									<h3
 										className="text-2xl md:text-4xl xl:text-5xl [@media(max-height:720px)]:text-4xl font-black mb-3 leading-tight"
 										style={{
-											color: eventColors[
-												Math.min(
-													activeIndex,
-													events.length - 1,
-												)
-											],
+											color: eventColors[activeIndex],
 										}}
 									>
 										{active.title}
@@ -630,13 +540,10 @@ export function Events() {
 
 									<div className="mb-6">
 										<div className="text-xs text-white/50 font-bold tracking-widest mb-2 uppercase">
-											{activePast ? 'What happened' : 'Event Details'}
+											Event Details
 										</div>
 										<p className="text-white/80 leading-relaxed">
-											{activePast
-												? (active.recap ??
-													active.description)
-												: active.description}
+											{active.description}
 										</p>
 										<Highlights
 											event={active}
@@ -667,6 +574,7 @@ export function Events() {
 												<img
 													key={event.id}
 													src={event.image}
+													onError={onPosterError}
 													alt={event === active ? event.title : ''}
 													decoding="async"
 													className={cn(
@@ -687,7 +595,7 @@ export function Events() {
 											</span>
 										</div>
 
-										<EventLinks event={active} past={activePast} />
+										<EventLinks event={active} />
 									</div>
 								</div>
 							</div>
