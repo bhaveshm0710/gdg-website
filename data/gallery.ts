@@ -13,7 +13,6 @@ export type GalleryItem = {
 	title: string
 	description: string
 	ratio?: number
-	category?: string
 }
 
 // Size and round corners (3% of the width) for the pictures on Cloudinary
