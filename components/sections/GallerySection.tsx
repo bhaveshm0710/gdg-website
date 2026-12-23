@@ -1,145 +1,188 @@
+/* eslint-disable @next/next/no-img-element */
 'use client'
 
+import { useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Signal } from '@/components/Signal'
-import { useEffect, useRef } from 'react'
-import Image from 'next/image'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { galleryItems } from '@/data/gallery'
+import { retryImage } from '@/lib/retryImage'
+import { cn } from '@/lib/utils'
 
-// One photo and the space next to it, and how far the row moves from the first to the last
-const CARD = 'min(480px, 84vw)'
-const TRAVEL = `${galleryItems.length - 1} * (${CARD} + 2rem)`
+const COUNT = galleryItems.length
 
-const twoDigits = (n: number) => String(n).padStart(2, '0')
+// Start at the second photo, so the three newest events are next to each other
+const FIRST = 1
+
+// Where a photo floats: in the middle, next to it, behind that, and out of sight
+const PLACES = [
+	{ step: 0, scale: 1, dark: 0 },
+	{ step: 1, scale: 0.76, dark: 0.45 },
+	{ step: 1.7, scale: 0.56, dark: 0.72 },
+	{ step: 2.1, scale: 0.4, dark: 1 },
+]
+
+/** Steps from the middle, the short way round: after the last photo comes the first. */
+function stepsAway(index: number, active: number) {
+	const half = Math.floor(COUNT / 2)
+	return ((index - active + half + COUNT) % COUNT) - half
+}
+
+const arrow =
+	'p-3 rounded-full border border-white/30 bg-white/10 text-white transition-all hover:bg-white/20 hover:border-white/50 active:scale-95'
 
 export function GallerySection() {
-	const sectionRef = useRef<HTMLElement>(null)
-	const trackRef = useRef<HTMLDivElement>(null)
-	const counterRef = useRef<HTMLSpanElement>(null)
+	const [active, setActive] = useState(FIRST)
+	const rowRef = useRef<HTMLDivElement>(null)
+	const dragStart = useRef<number | null>(null)
+	const dragged = useRef(false)
 
-	useEffect(() => {
-		const section = sectionRef.current
-		const track = trackRef.current
-		if (!section || !track) return
+	const move = (by: number) => setActive((now) => (now + by + COUNT) % COUNT)
 
-		gsap.registerPlugin(ScrollTrigger)
-
-		// The section is as much taller than the window as the row of photos is wider, and the
-		// gallery sticks to the window while it passes (position: sticky, see below).
-		const distance = () => track.scrollWidth - document.documentElement.clientWidth
-
-		const ctx = gsap.context(() => {
-			gsap.to(track, {
-				x: () => -distance(),
-				ease: 'none',
-				scrollTrigger: {
-					trigger: section,
-					start: 'top top',
-					end: 'bottom bottom',
-					scrub: 1,
-					invalidateOnRefresh: true,
-					onUpdate: ({ progress }) => {
-						const index = Math.round(
-							progress * (galleryItems.length - 1),
-						)
-						const text = twoDigits(index + 1)
-						const counter = counterRef.current
-						if (counter && counter.textContent !== text)
-							counter.textContent = text
-					},
-				},
-			})
-		}, section)
-
-		return () => ctx.revert()
-	}, [])
+	// The row follows the finger or the mouse, and lets go when the drag is over
+	const onDrag = (x: number) => {
+		if (dragStart.current === null || !rowRef.current) return
+		const distance = x - dragStart.current
+		if (Math.abs(distance) > 6) dragged.current = true
+		rowRef.current.style.transition = 'none'
+		rowRef.current.style.transform = `translateX(${distance * 0.6}px)`
+	}
+	const onDrop = (x?: number) => {
+		if (dragStart.current === null || !rowRef.current) return
+		const distance = x === undefined ? 0 : x - dragStart.current
+		dragStart.current = null
+		rowRef.current.style.transition = ''
+		rowRef.current.style.transform = ''
+		if (Math.abs(distance) > 40) move(distance < 0 ? 1 : -1)
+	}
 
 	return (
 		<section
 			id="gallery"
-			ref={sectionRef}
-			className="relative"
-			style={{ height: `calc(100vh + ${TRAVEL})` }}
+			aria-label="Gallery"
+			className="gallery relative overflow-x-clip px-4 py-24"
+			onKeyDown={(e) => {
+				if (e.key === 'ArrowLeft') move(-1)
+				if (e.key === 'ArrowRight') move(1)
+			}}
 		>
-			<div className="sticky top-0 h-screen overflow-hidden">
-			<Signal id="gallery" className="right-[14%] top-7 lg:right-[20%]" />
-			{/* Section Header */}
-			<div className="absolute top-0 left-0 right-0 z-10 pt-8 pb-4 pointer-events-none">
-				<div className="container mx-auto px-4">
-					<h2 className="text-4xl md:text-6xl font-bold text-center text-white">
-						Gallery
-					</h2>
-				</div>
-			</div>
+			<Signal id="gallery" className="right-[12%] top-10 lg:right-[20%]" />
+			<h2 className="text-4xl md:text-6xl font-bold text-center text-white">
+				Gallery
+			</h2>
 
-			{/* Horizontal Track Container */}
-			<div className="h-full flex items-center pt-24">
+			<div
+				className="relative mt-8 h-(--photo-h) cursor-grab touch-pan-y select-none active:cursor-grabbing lg:mt-10"
+				onPointerDown={(e) => {
+					if (e.button !== 0) return
+					dragStart.current = e.clientX
+					dragged.current = false
+				}}
+				onPointerMove={(e) => onDrag(e.clientX)}
+				onPointerUp={(e) => onDrop(e.clientX)}
+				onPointerLeave={(e) => onDrop(e.clientX)}
+				onPointerCancel={() => onDrop()}
+			>
 				<div
-					ref={trackRef}
-					className="flex gap-8 will-change-transform"
-					style={{ paddingInline: `calc(50vw - ${CARD} / 2)` }}
+					ref={rowRef}
+					className="absolute inset-0 transition-transform duration-300 ease-out"
 				>
-					{galleryItems.map((item, index) => (
-						<div
-							key={index}
-							className="gallery-slide flex-shrink-0 w-[min(480px,84vw)] relative group"
-						>
-							{/* Main Card */}
-							<div className="relative w-full bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl overflow-hidden transition-all duration-500 hover:border-white/40 hover:shadow-2xl hover:shadow-white/20 hover:bg-white/15">
-								{/* Image Section */}
-								<div className="relative w-full h-[min(320px,56vw)] overflow-hidden">
-									<Image
-										src={item.image || '/placeholder.svg'}
-										alt={item.title}
-										fill
-										className="object-cover transition-transform duration-700 group-hover:scale-105"
-									/>
-
-									{/* Category Badge on Image */}
-									<div className="absolute top-6 right-6 z-10">
-										<div className="bg-white/20 backdrop-blur-md border border-white/30 rounded-full px-4 py-1.5">
-											<span className="text-white font-semibold text-xs uppercase tracking-wider">
-												{item.category}
-											</span>
-										</div>
-									</div>
-
-									{/* Slide Number on Image */}
-									<div className="absolute top-6 left-6 z-10">
-										<span className="text-6xl font-bold text-white/10 group-hover:text-white/20 transition-colors">
-											{twoDigits(index + 1)}
-										</span>
-									</div>
-								</div>
-
-								{/* Text Content Below Image */}
-								<div className="p-6">
-									<h3 className="text-2xl font-bold text-white mb-3">
-										{item.title}
-									</h3>
-									<p className="text-white/80 text-sm leading-relaxed">
-										{item.description}
-									</p>
-
-									{/* Decorative line */}
-									<div className="mt-4">
-										<div className="h-1 w-12 bg-white/40 rounded-full group-hover:w-24 group-hover:bg-white/60 transition-all duration-500" />
-									</div>
-								</div>
+					{galleryItems.map((item, index) => {
+						const away = stepsAway(index, active)
+						const place = PLACES[Math.min(Math.abs(away), PLACES.length - 1)]
+						const ratio = item.ratio ?? 1.5
+						return (
+							<div
+								key={item.title}
+								aria-hidden={away !== 0}
+								onClick={() => {
+									if (!dragged.current) setActive(index)
+								}}
+								className={cn(
+									'absolute left-1/2 top-1/2 overflow-hidden rounded-2xl border will-change-transform transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none',
+									away === 0
+										? 'border-white/40 shadow-[0_0_40px_rgba(255,255,255,0.2)]'
+										: 'border-white/15',
+									Math.abs(away) > 2 && 'pointer-events-none opacity-0',
+								)}
+								style={{
+									width: `min(var(--photo-w), calc(var(--photo-h) * ${ratio}))`,
+									aspectRatio: ratio,
+									zIndex: 10 - Math.abs(away),
+									transform: `translate(calc(-50% + var(--photo-step) * ${Math.sign(away) * place.step}), -50%) scale(${place.scale})`,
+								}}
+							>
+								<img
+									src={item.image}
+									alt={item.title}
+									loading="lazy"
+									decoding="async"
+									draggable={false}
+									onError={retryImage}
+									className="h-full w-full object-cover"
+								/>
+								<div
+									className="absolute inset-0 bg-black will-change-[opacity] transition-opacity duration-500"
+									style={{ opacity: place.dark }}
+								/>
 							</div>
-						</div>
-					))}
+						)
+					})}
 				</div>
 			</div>
 
-			{/* Counter */}
-			<div className="absolute bottom-8 right-8 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-6 py-3">
-				<span className="text-white font-semibold text-sm">
-					<span ref={counterRef}>01</span> /{' '}
-					{twoDigits(galleryItems.length)}
-				</span>
+			<div className="mx-auto mt-6 flex max-w-2xl items-center gap-4">
+				<button
+					type="button"
+					aria-label="Previous photo"
+					className={arrow}
+					onClick={() => move(-1)}
+				>
+					<ChevronLeft size={24} />
+				</button>
+				<div aria-live="polite" className="min-h-[5.25rem] flex-1 content-center text-center sm:min-h-16">
+					<h3 className="text-xl font-bold text-white sm:text-2xl">
+						{galleryItems[active].title}
+					</h3>
+					<p className="mt-1 text-sm text-white/70">
+						{galleryItems[active].description}
+					</p>
+				</div>
+				<button
+					type="button"
+					aria-label="Next photo"
+					className={arrow}
+					onClick={() => move(1)}
+				>
+					<ChevronRight size={24} />
+				</button>
 			</div>
+
+			{/* All photos in one row: jump to any of them, or back to the first */}
+			<div className="mt-5 flex justify-center gap-1.5 lg:gap-2">
+				{galleryItems.map((item, index) => (
+					<button
+						key={item.title}
+						type="button"
+						aria-label={item.title}
+						aria-current={index === active}
+						onClick={() => setActive(index)}
+						className={cn(
+							'h-9 w-[min(1.9rem,8vw)] overflow-hidden rounded-md border transition-opacity duration-300 lg:h-11 lg:w-16',
+							index === active
+								? 'border-white'
+								: 'border-white/10 opacity-50 hover:opacity-100',
+						)}
+					>
+						<img
+							src={item.image}
+							alt=""
+							loading="lazy"
+							decoding="async"
+							onError={retryImage}
+							className="h-full w-full object-cover"
+						/>
+					</button>
+				))}
 			</div>
 		</section>
 	)

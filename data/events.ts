@@ -44,10 +44,10 @@ const CHAPTER_EVENT =
 
 // Cloudinary sends each photo already resized and compressed. fl_strip_profile leaves out the
 // colour profile some phones add, which costs the graphics chip an extra step while scrolling.
-const photo = (path: string) =>
+export const photo = (path: string) =>
 	`https://res.cloudinary.com/da62knsgf/image/upload/f_auto,fl_strip_profile,q_auto,w_1000/${path}`
-const chapterPhoto = (id: string) =>
-	`https://res.cloudinary.com/startup-grind/image/upload/c_fill,w_960,h_640,f_auto,g_center,q_auto/v1/gcs/platform-data-goog/events/${id}`
+export const chapterPhoto = (id: string, size = 'w_960,h_640') =>
+	`https://res.cloudinary.com/startup-grind/image/upload/c_fill,${size},f_auto,g_center,q_auto/v1/gcs/platform-data-goog/events/${id}`
 
 export const events: Event[] = [
 	{

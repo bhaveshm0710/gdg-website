@@ -559,3 +559,16 @@ html {
   }
 }
 
+/* The gallery: how large a photo may be, and how far apart the photos float */
+.gallery {
+  --photo-w: 84vw;
+  --photo-h: min(80vw, 44vh);
+  --photo-step: 62vw;
+}
+@media (min-width: 1024px) {
+  .gallery {
+    --photo-w: 700px;
+    --photo-h: clamp(280px, 50vh, 480px);
+    --photo-step: min(30vw, 470px);
+  }
+}

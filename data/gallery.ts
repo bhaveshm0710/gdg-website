@@ -1,45 +1,71 @@
-export const galleryItems = [
+import { chapterPhoto, photo } from '@/data/events'
+
+/**
+ * The photos of the gallery, newest first.
+ *
+ * image    A file in public/gallery, or photo() and chapterPhoto() for pictures on Cloudinary.
+ *          About 1000 pixels wide is enough.
+ * ratio    Width divided by height. Leave it out for normal photos (3:2).
+ */
+export type GalleryItem = {
+	image: string
+	title: string
+	description: string
+	ratio?: number
+}
+
+export const galleryItems: GalleryItem[] = [
+	{
+		image: chapterPhoto('blob_PHsO54u'),
+		title: 'Flo State',
+		description: 'AI workshop with Flo101, December 2026',
+	},
+	{
+		image: chapterPhoto('blob_Lr8EpfI', 'w_800,h_800'),
+		title: 'Into The GDGVerse',
+		description: 'Orientation and workshops, October 2026',
+		ratio: 1,
+	},
+	{
+		image: chapterPhoto('blob_boSgcKs', 'w_800,h_800'),
+		title: 'WOW Pune',
+		description: 'With GDG on Campus chapters from across the city, April 2026',
+		ratio: 1,
+	},
+	{
+		image: photo('v1768414115/IDG_20260113_184946_355_r8ieq4.jpg'),
+		title: 'Bonding with the Team',
+		description: 'January 2026',
+	},
 	{
 		image: '/gallery/jams.webp',
 		title: 'Google Cloud Study Jams',
-		description: 'Cloud computing workshops',
-		category: 'Workspace',
+		description: 'Cloud computing workshops, October 2025',
 	},
 	{
 		image: '/gallery/networking.webp',
-		title: 'Vit Pune & Cummins Networking',
+		title: 'VIT Pune & Cummins Networking',
 		description: 'Building the future together, one sprint at a time',
-		category: 'Culture',
 	},
 	{
 		image: '/gallery/devx.webp',
 		title: 'devX Workshop',
-		description: 'multi-day speaker series',
-		category: 'Events',
+		description: 'Multi-day speaker series, March 2025',
 	},
 	{
 		image: '/gallery/web3.webp',
 		title: 'Web3',
-		description: 'Cutting-edge technology powering our solutions',
-		category: 'Technology',
+		description: 'Blockchain & crypto',
 	},
 	{
 		image: '/gallery/flutter.webp',
 		title: 'Flutter Forge',
-		description: 'BLOCKCHAIN & CRYPTO',
-		category: 'Social',
-	},
-	{
-		image: 'https://res.cloudinary.com/da62knsgf/image/upload/f_auto,fl_strip_profile,q_auto,w_1000/v1768414115/IDG_20260113_184946_355_r8ieq4.jpg',
-		title: 'Bonding with the Team',
-		description: 'Connecting with clients across continents',
-		category: 'Growth',
+		description: 'Flutter workshop, March 2024',
 	},
 	{
 		image: '/gallery/mog.webp',
 		title: 'Mogging',
-		description: 'Team Bonding',
-		alt: 'Sarvadnya, Aditya Bhattacharya, Kabir Khanuja',
-		category: 'Mog',
+		description: 'Team bonding',
+		ratio: 2,
 	},
 ]

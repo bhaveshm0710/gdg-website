@@ -31,7 +31,7 @@ Contents: [1. Words you need](#1-words-you-need) · [2. Tools](#2-tools-and-why-
 | **React 19** | Builds the interface from components. |
 | **TypeScript** | Catches mistakes early, mainly in the data files the team edits. |
 | **Tailwind CSS 4** | Styling with short class names, for example `p-6` for padding. |
-| **GSAP + ScrollTrigger** | Animations tied to scrolling: the sideways gallery. |
+| **GSAP** | The title that unscrambles, and the clock that drives the scroll. |
 | **Lenis** | The soft, gliding scroll. |
 | **OGL** | A small WebGL library that draws the star background on the graphics card. |
 | **Framer Motion** | Small enter and exit animations, such as the phone menu. |
@@ -111,11 +111,12 @@ This part changes how the original effects run, not how they look.
 
 ### 4.5 Gallery: `components/sections/GallerySection.tsx`
 
-- **Problem:** its clean-up ran `ScrollTrigger.getAll().forEach(kill)`, which destroyed every section's scroll animations, not only its own. Now everything is made inside `gsap.context(...)`, and `ctx.revert()` removes only what belongs to this section.
-- **Staying in place** is done by CSS (`position: sticky` inside a tall section), not by GSAP's `pin`. With `pin`, the script calculated once where the section should stop. After the window changed size that number was wrong, and the gallery lay on top of other sections. With `sticky` the browser does it. The section is as much taller than the window as the row of photos is wider (`TRAVEL`), so one step down is one step sideways.
-- The first and the last photo stop in the middle of the screen.
-- The sideways distance is now a function, `x: () => -distance()`. With `invalidateOnRefresh`, a resize only re-measures it instead of rebuilding the animation.
-- The slide counter in the corner changes its text through a ref (`counterRef`), so the whole gallery is not redrawn for one number.
+- **Problem:** the photos moved sideways while the page stood still. Getting past them took five screens of scrolling on a laptop and almost four on a phone, and the same again to go back.
+- **How:** the gallery is now one screen high. One photo is in the middle, and the others float behind it to the left and right, like the cards of the events wheel.
+- `stepsAway()` counts how far each photo is from the middle, the short way round, so after the last photo comes the first. `PLACES` says how small and dark a photo is at that distance. CSS moves it there with `transform`.
+- **Ways to move:** the arrows, the small photos below, a click on the photo next to it, a swipe or drag, and the arrow keys. `touch-pan-y` tells the phone that a sideways swipe is for the gallery and an upward one still scrolls the page.
+- It starts at the second photo (`FIRST`), so the three newest events are next to each other.
+- It no longer needs ScrollTrigger, so visitors download a little less code.
 
 ### 4.6 Pausing what nobody sees: `lib/useOnScreen.ts`
 
@@ -159,6 +160,7 @@ Animations move things with `transform` and fade them with `opacity`. The graphi
 - `wheelEvents()` puts the latest event first, so nobody has to sort the list. Requiem CTF is left out with `ownSection`, because it has its own section above. The intro and the chat still know it.
 - The original asked React to redraw the section on every scroll step. Now each frame moves the cards directly, and React only works when another event reaches the middle.
 - `highlights` are the prize pools and ranks that used to have their own section below.
+- `retryImage` loads a photo once more if it fails, because some come from other servers.
 - The Register button shows while `registrationLink` is filled in and the event is not over.
 
 ### 5.3 Team: `TeamSection.tsx`, `data/team.ts`

@@ -1,6 +1,5 @@
 "use client"
 import { useState, useEffect, type ReactNode } from 'react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { scrollToElement } from '@/lib/smoothScroll';
 import SpaceLoader from '@/components/SpaceLoader';
 import Galaxy from '@/components/Galaxy';
@@ -60,7 +59,6 @@ export function Home({ plainText }: { plainText: ReactNode }) {
     if (isLoading || !window.location.hash) return;
     const hash = window.location.hash;
     const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
       const section = document.getElementById(hash.slice(1));
       if (section) scrollToElement(section, { immediate: true });
     }, 100);

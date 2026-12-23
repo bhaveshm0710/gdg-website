@@ -2,23 +2,20 @@
 
 import { useEffect } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { scrollToElement, setLenis } from '@/lib/smoothScroll'
 
 /**
  * One Lenis for the whole site, driven by GSAP's ticker so scrolling and
- * ScrollTrigger always move in the same frame. Sections must not create their own.
+ * animations move in the same frame. Sections must not create their own.
  */
 export default function SmoothScroll() {
 	useEffect(() => {
-		gsap.registerPlugin(ScrollTrigger)
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
 		const lenis = new Lenis()
 		const raf = (time: number) => lenis.raf(time * 1000)
 
-		lenis.on('scroll', ScrollTrigger.update)
 		gsap.ticker.add(raf)
 		gsap.ticker.lagSmoothing(0)
 		setLenis(lenis)
@@ -27,25 +24,6 @@ export default function SmoothScroll() {
 			gsap.ticker.remove(raf)
 			lenis.destroy()
 			setLenis(null)
-		}
-	}, [])
-
-	// Sections change height: another window size, an event filter, a photo that arrives late.
-	// The scroll effects below them have to know, so measure again a moment later.
-	useEffect(() => {
-		let height = 0
-		let timer: ReturnType<typeof setTimeout>
-		const observer = new ResizeObserver(() => {
-			const now = document.documentElement.scrollHeight
-			if (Math.abs(now - height) < 2) return
-			height = now
-			clearTimeout(timer)
-			timer = setTimeout(() => ScrollTrigger.refresh(true), 150) // true: not in the middle of a scroll
-		})
-		observer.observe(document.body)
-		return () => {
-			clearTimeout(timer)
-			observer.disconnect()
 		}
 	}, [])
 

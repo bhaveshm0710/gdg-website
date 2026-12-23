@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Event } from '@/data/events'
 import { eventDate, isPast, wheelEvents } from '@/lib/events'
+import { retryImage } from '@/lib/retryImage'
 import { cn } from '@/lib/utils'
 import { generateRandomColorSequence } from '@/lib/colorUtils'
 
@@ -29,20 +30,6 @@ function cardPosition(offset: number) {
 			Math.min(1, Math.max(0, 3.5 - distance)),
 		zIndex: Math.round(100 - distance * 10),
 	}
-}
-
-// Some posters come from other servers. On a weak connection one can fail: try it once more,
-// and if that fails too, show the plain dark card instead of a broken picture.
-function onPosterError({ currentTarget: poster }: React.SyntheticEvent<HTMLImageElement>) {
-	if (poster.dataset.retried) {
-		poster.style.visibility = 'hidden'
-		return
-	}
-	poster.dataset.retried = 'true'
-	const { src } = poster
-	setTimeout(() => {
-		poster.src = src
-	}, 1500)
 }
 
 function EventFacts({
@@ -344,7 +331,7 @@ export function Events() {
 												<div className="relative flex h-full min-h-[600px] flex-col justify-end rounded-3xl overflow-hidden border border-white/10 bg-white/5 shadow-[0_25px_80px_rgba(0,0,0,0.6)]">
 													<img
 														src={event.image}
-														onError={onPosterError}
+														onError={retryImage}
 														alt=""
 														loading="lazy"
 														decoding="async"
@@ -496,7 +483,7 @@ export function Events() {
 												>
 													<img
 														src={event.image}
-														onError={onPosterError}
+														onError={retryImage}
 														alt=""
 														decoding="async"
 														className="w-full h-full object-cover"
@@ -574,7 +561,7 @@ export function Events() {
 												<img
 													key={event.id}
 													src={event.image}
-													onError={onPosterError}
+													onError={retryImage}
 													alt={event === active ? event.title : ''}
 													decoding="async"
 													className={cn(
