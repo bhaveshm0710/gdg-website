@@ -80,3 +80,64 @@ const moons = `<svg xmlns="http://www.w3.org/2000/svg" width="${CELL * 2}" heigh
 	${LOOKS.flatMap((look, row) => SIGNS.map((sign, column) => moon(sign, look, column, row))).join('\n')}
 </svg>`
 await save('moons', sharp(Buffer.from(moons)), { palette: true })
+
+// The astronaut helmet around every photo of the team, twice: at rest, and with a lit visor for the
+// person under the mouse. One unit is 1% of the photo, and the middle of the photo is 0 0.
+const HELMET = { left: -65, top: -66, width: 130, height: 150 }
+const HELMET_SCALE = 3.2
+
+/** A place on a circle around the photo: 0 is at the top, 90 on the right. */
+const spot = (radius, degrees) => {
+	const angle = ((degrees - 90) * Math.PI) / 180
+	return `${(Math.cos(angle) * radius).toFixed(1)} ${(Math.sin(angle) * radius).toFixed(1)}`
+}
+
+const LAMPS = ['#4285f4', '#ea4335', '#fbbc04', '#34a853']
+const helmet = (id, { glow, edge }) => `
+<defs>
+  <clipPath id="shell${id}"><path d="M0-64.5C33-64.5 60-38 60-4C60 24 47 46 27 57Q0 64-27 57C-47 46-60 24-60-4C-60-38-33-64.5 0-64.5z"/></clipPath>
+  <clipPath id="collar${id}"><path d="M-47 40Q0 80 47 40L56 55Q57 60 52 63Q28 76 0 81.5Q-28 76-52 63Q-57 60-56 55z"/></clipPath>
+  <mask id="open${id}"><rect x="-70" y="-70" width="140" height="160" fill="#fff"/><circle r="49.3" fill="#000"/></mask>
+  <linearGradient id="glass${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<g mask="url(#open${id})">
+  <!-- collar -->
+  <g clip-path="url(#collar${id})">
+    <path fill="#cb6627" d="M-60 30H60V90H-60z"/>
+    <path fill="#99441a" d="M-60 60Q0 92 60 60V90H-60z"/>
+    <path fill="#e58c4a" d="M-52 53Q-40 63-25 68L-26 72Q-43 67-54 58zM30 66.5Q42 62 51 54L52 57Q44 65 31 70z"/>
+    <path fill="none" stroke="#7d3510" stroke-width="1.3" d="M-31 60L-35 74M31 60L35 74"/>
+    <path fill="none" stroke="#26343a" stroke-width="11" d="M-50 41Q0 80 50 41"/>
+    <path fill="none" stroke="#4d626b" stroke-width="2" d="M-50 44.5Q0 83.5 50 44.5"/>
+  </g>
+  <!-- ears -->
+  ${[1, -1].map((s) => `<g transform="scale(${s} 1)"><rect x="50" y="-20" width="14.5" height="38" rx="5.5" fill="#cb6627"/><path fill="#99441a" d="M50 8H64.5V12.5Q64.5 18 59 18H50z"/><rect x="60.2" y="-15" width="2.3" height="17" rx="1.15" fill="#ffc08a"/></g>`).join('')}
+  <!-- shell -->
+  <g clip-path="url(#shell${id})">
+    <path fill="#a7b2ba" d="M-70-70H70V70H-70z"/>
+    <ellipse cx="-3.5" cy="-5" rx="59" ry="59.5" fill="#dde3e7"/>
+    <path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M${spot(58.5, -62)}A58.5 58.5 0 0 1 ${spot(59.5, -27)}"/>
+    <path fill="none" stroke="#8b979f" stroke-width="1.2" d="M${spot(52, 40)}L${spot(70, 40)}M${spot(52, -40)}L${spot(70, -40)}M${spot(52, 118)}L${spot(70, 118)}M${spot(52, -118)}L${spot(70, -118)}"/>
+    <path fill="#eef2f4" stroke="#8b979f" stroke-width="1.1" d="M${spot(56.2, -17)}A56.2 56.2 0 0 1 ${spot(56.2, 17)}L${spot(62.8, 14.5)}A62.8 62.8 0 0 0 ${spot(62.8, -14.5)}z"/>
+  </g>
+  ${LAMPS.map((c, i) => { const [x, y] = spot(59.3, (i - 1.5) * 6).split(' '); return `<circle cx="${x}" cy="${y}" r="1.75" fill="${c}"/>` }).join('')}
+  <!-- rim of the visor -->
+  <circle r="53.3" fill="none" stroke="${edge}" stroke-width="3.2"/>
+  <circle r="50.3" fill="none" stroke="#1b2428" stroke-width="3.2"/>
+  ${glow ? `<circle r="51.8" fill="none" stroke="#ffd9b3" stroke-width="1"/>` : `<path fill="none" stroke="#f5f8f9" stroke-width="1.3" stroke-linecap="round" d="M${spot(54, -75)}A54 54 0 0 1 ${spot(54, -20)}"/>`}
+</g>
+<!-- light on the glass, only at the edge, so that the face stays clear -->
+<path fill="url(#glass${id})" d="M${spot(46.5, -78)}A46.5 46.5 0 0 1 ${spot(46.5, -22)}A62 62 0 0 0 ${spot(46.5, -78)}z"/>
+`
+
+const HELMETS = [{ edge: '#6f7d85' }, { edge: '#ffa961', glow: true }]
+const [helmetWidth, helmetHeight] = [HELMET.width * HELMET_SCALE, HELMET.height * HELMET_SCALE]
+const helmets = `<svg xmlns="http://www.w3.org/2000/svg" width="${helmetWidth * 2}" height="${helmetHeight}">
+	${HELMETS.map(
+		(look, i) => `<svg x="${i * helmetWidth}" width="${helmetWidth}" height="${helmetHeight}" viewBox="${Object.values(HELMET).join(' ')}">${helmet(i, look)}</svg>`,
+	).join('')}
+</svg>`
+const { size: helmetSize } = await sharp(Buffer.from(helmets))
+	.webp({ quality: 86, alphaQuality: 90 })
+	.toFile('public/media/helmet.webp')
+console.log(`helmet.webp, ${helmetSize} bytes`)

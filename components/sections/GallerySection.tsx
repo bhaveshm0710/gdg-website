@@ -28,7 +28,9 @@ import { cn } from '@/lib/utils'
 const COUNT = galleryItems.length
 // Start at the second photo so the newest events sit side by side
 const FIRST = Math.min(1, COUNT - 1)
-const MAX_VISIBLE = 6
+// How many photos are visible on each side of the middle one
+const SIDE_LAPTOP = 3
+const SIDE_PHONE = 2
 
 function wrappedOffset(index: number, active: number, count: number): number {
 	let diff = index - active
@@ -78,7 +80,7 @@ export function GallerySection() {
 		[],
 	)
 
-	// Track mobile breakpoint for side card count (3 on mobile, 6 on desktop)
+	// Track mobile breakpoint for side card count
 	useEffect(() => {
 		const mq = window.matchMedia('(max-width: 639px)')
 		const update = () => setIsMobile(mq.matches)
@@ -230,7 +232,7 @@ export function GallerySection() {
 		}
 	}
 
-	const maxSide = isMobile ? 3 : MAX_VISIBLE
+	const maxSide = isMobile ? SIDE_PHONE : SIDE_LAPTOP
 	const activeItem = galleryItems[active]
 
 	return (
@@ -247,9 +249,9 @@ export function GallerySection() {
 		>
 			<Signal id="gallery" className="right-[12%] top-6 lg:right-[20%]" />
 
-			<div className="mx-auto max-w-6xl">
+			<div>
 				{/* Top Bar: View Toggle + Centered Heading */}
-				<div className="relative flex flex-col items-center">
+				<div className="relative mx-auto flex max-w-6xl flex-col items-center">
 					<div className="mb-3 self-start sm:mb-0 sm:absolute sm:left-0 sm:top-1">
 						<div
 							role="group"
@@ -305,23 +307,24 @@ export function GallerySection() {
 							onPointerUp={finishDrag}
 							onPointerCancel={finishDrag}
 							onWheel={handleWheel}
-							className="relative mx-auto mt-3 h-[225px] w-full cursor-grab touch-pan-y active:cursor-grabbing sm:mt-4 sm:h-[295px] lg:h-[360px]"
+							className="gallery-stage relative mt-3 cursor-grab touch-pan-y active:cursor-grabbing sm:mt-5"
 							style={{ perspective: '1200px' }}
 						>
 							{galleryItems.map((item, index) => {
 								const offset = wrappedOffset(index, active, COUNT)
 								const abs = Math.abs(offset)
-								if (abs > MAX_VISIBLE) return null
-
 								const isCenter = offset === 0
 								const visible = abs <= maxSide
 								const sign = Math.sign(offset)
-								const stepPx = isMobile ? 42 : 58
-								const translateX = sign * Math.pow(abs, 0.88) * stepPx
+								// A photo that is not visible waits behind the middle one. From there it
+								// comes out to its side, instead of flying across the whole screen.
+								const steps = visible ? sign * Math.pow(abs, 0.88) : 0
 								const scale = Math.max(0.56, 1 - abs * 0.085)
 								const rotateY = -sign * Math.min(26, abs * 7)
-								const opacity = visible ? Math.max(0.28, 1 - abs * 0.14) : 0
-								const baseTransform = `translate(-50%, -50%) translateX(${translateX}px) scale(${scale}) rotateY(${rotateY}deg)`
+								// Darker towards the sides. The card behind the photo is black and stays solid,
+								// so photos that overlap do not shine through each other.
+								const light = 1 - abs * 0.17
+								const baseTransform = `translate(-50%, -50%) translateX(calc(var(--step) * ${steps.toFixed(3)})) scale(${scale}) rotateY(${rotateY}deg)`
 
 								return (
 									<button
@@ -345,7 +348,7 @@ export function GallerySection() {
 											else goTo(index)
 										}}
 										className={cn(
-											'group absolute left-1/2 top-1/2 w-[260px] aspect-[6/5] overflow-hidden rounded-2xl border bg-black transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none sm:w-[340px] lg:w-[420px]',
+											'group absolute left-1/2 top-1/2 w-(--card) aspect-[6/5] overflow-hidden rounded-2xl border bg-black transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none',
 											isCenter
 												? 'border-white/40 shadow-[0_0_40px_rgba(255,255,255,0.14)]'
 												: 'border-white/15',
@@ -356,7 +359,7 @@ export function GallerySection() {
 											{
 												aspectRatio: '6 / 5',
 												zIndex: 20 - abs,
-												opacity,
+												opacity: visible ? 1 : 0,
 												transform: baseTransform,
 											} as CSSProperties
 										}
@@ -368,7 +371,8 @@ export function GallerySection() {
 											decoding="async"
 											draggable={false}
 											onError={retryImage}
-											className="block h-full w-full object-cover"
+											className="block h-full w-full object-cover transition-opacity duration-500"
+											style={{ opacity: light }}
 										/>
 									</button>
 								)
@@ -427,7 +431,7 @@ export function GallerySection() {
 					</>
 				) : (
 					/* Uniform 6:5 Grid View */
-					<div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
+					<div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 sm:px-[2vw] lg:grid-cols-5 lg:gap-6">
 						{galleryItems.map((item, index) => (
 							<button
 								key={item.title}

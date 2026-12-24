@@ -157,7 +157,7 @@ export function TeamSection() {
 	return (
 		<section
 			id="team"
-			className="relative select-none overflow-x-clip px-4 pb-14 pt-16 min-[600px]:pt-10"
+			className="relative select-none overflow-x-clip px-4 pb-12 pt-16 min-[600px]:pt-10"
 			onClick={stay}
 			onKeyDown={(e) => {
 				stay()
@@ -196,7 +196,7 @@ export function TeamSection() {
 				</div>
 
 				<div
-					className="mt-8 cursor-grab touch-pan-y active:cursor-grabbing"
+					className="mt-4 cursor-grab touch-pan-y active:cursor-grabbing"
 					{...area}
 					onClickCapture={(e) => {
 						if (dragged.current) e.preventDefault()

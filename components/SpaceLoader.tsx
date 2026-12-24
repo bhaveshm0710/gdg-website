@@ -17,8 +17,8 @@ interface SpaceLoaderProps {
 // the site opens anyway instead of leaving people stuck on a black screen.
 const WARP_TIMEOUT_MS = 7500
 
-// Two taps count as a double tap when they are this close in time and place
-const DOUBLE_TAP_MS = 450
+// Two taps or clicks count as a double one when they are this close in time and place
+const DOUBLE_TAP_MS = 500
 const DOUBLE_TAP_PX = 60
 
 // Phones get the stars as an animated picture: it is much smaller than the video, and it also
@@ -95,9 +95,9 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 		warpRef.current?.play().catch(handleVideoEnd)
 	}
 
-	// Our own double tap: iPhones do not always report a double click
+	// Our own double click, for the mouse and for fingers: iPhones do not always report one
 	const handleTap = (e: React.PointerEvent) => {
-		if ((e.target as Element).closest('button, a')) return
+		if (e.button !== 0 || (e.target as Element).closest('button, a')) return
 		const last = lastTapRef.current
 		lastTapRef.current = { time: e.timeStamp, x: e.clientX, y: e.clientY }
 		if (
@@ -153,6 +153,13 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 
 		return () => clearTimeout(t)
 	}, [isMobile, duration, finish])
+
+	const howToSkip = (
+		<>
+			DOUBLE <span className="pointer-coarse:hidden">CLICK</span>
+			<span className="hidden pointer-coarse:inline">TAP</span> TO SKIP
+		</>
+	)
 
 	return (
 		<div
@@ -262,9 +269,9 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 						{/* CRT Scanline Effect */}
 						<div className="absolute inset-0 z-15 pointer-events-none scanlines"></div>
 
-						{/* The words on the monitor. They are measured in parts of the cockpit picture,
-						    so they fit on the monitor in every window. */}
-						<div className="cockpit-controls pointer-events-none absolute left-1/2 top-1/2 z-20 hidden min-[769px]:block">
+						{/* The words and the start button on the monitor. They are measured in parts of the
+						    cockpit picture, so they fit on the monitor in every window. */}
+						<div className="cockpit-controls pointer-events-none absolute left-1/2 top-1/2 z-[22] hidden min-[769px]:block">
 							<div className="cockpit-words terminal-text absolute left-[33.5%] top-[42.5%] text-[#a9c7a9]">
 								{showVideo ? (
 									<>
@@ -272,6 +279,7 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 										<p>&gt; ENTERING WARP DRIVE</p>
 										<p>&gt; APPROACHING EVENT HORIZON...</p>
 										<p className="animate-pulse">&gt; SYSTEMS NOMINAL</p>
+										<p className="mt-[1.6em]">&gt; {howToSkip}</p>
 									</>
 								) : (
 									<>
@@ -296,47 +304,34 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 										<p>
 											&gt; <span aria-live="polite">{reply}</span>
 										</p>
+										<div className="mt-[1.1em] flex items-center gap-[1.5em]">
+											<button
+												ref={startRef}
+												type="button"
+												onClick={handleMissionStart}
+												className="start-button bg-[#a9c7a9] px-[1.5em] text-[1.6em] text-[#0b170d] shadow-[0_0_1.2em_rgba(169,199,169,0.55)] hover:bg-[#eaffd0] focus-visible:bg-[#eaffd0]"
+											>
+												LET&apos;S GO
+											</button>
+											{mission?.registrationLink && (
+												<a
+													href={mission.registrationLink}
+													target="_blank"
+													rel="noopener noreferrer"
+													className="start-button px-[0.9em] text-[1.2em] hover:bg-[#a9c7a9] hover:text-[#0b170d]"
+												>
+													REGISTER
+												</a>
+											)}
+											<div className="text-[0.85em]">
+												<p className="pointer-coarse:hidden">OR PRESS ENTER</p>
+												<p>{howToSkip}</p>
+											</div>
+										</div>
 									</>
 								)}
 							</div>
 						</div>
-
-						{/* The start button: on the windshield, between the top of the window and the
-						    monitor, so it is on screen in every window */}
-						{!showVideo && (
-							<div className="cockpit-window pointer-events-none absolute inset-x-0 top-0 z-[22] hidden flex-col items-center justify-center gap-[1.4vh] min-[769px]:flex">
-								<div className="flex items-center gap-4">
-									<button
-										ref={startRef}
-										type="button"
-										onClick={handleMissionStart}
-										className="start-button terminal-text pointer-events-auto cursor-pointer border-[3px] border-[#a9c7a9] bg-[#0b170d]/85 px-[2em] py-[1.1em] text-[#d5ecd0] hover:bg-[#a9c7a9] hover:text-black hover:[text-shadow:none] focus-visible:bg-[#a9c7a9] focus-visible:text-black"
-									>
-										LET&apos;S GO
-									</button>
-									{mission?.registrationLink && (
-										<a
-											href={mission.registrationLink}
-											target="_blank"
-											rel="noopener noreferrer"
-											className="start-button terminal-text pointer-events-auto border-[3px] border-[#a9c7a9] bg-[#0b170d]/85 px-[1.4em] py-[1.1em] text-[#a9c7a9] hover:bg-[#a9c7a9] hover:text-black"
-										>
-											REGISTER
-										</a>
-									)}
-								</div>
-								<p className="terminal-text text-[9px] text-[#a9c7a9]">OR PRESS ENTER</p>
-							</div>
-						)}
-
-						{/* Stays during the warp, so that can be skipped too */}
-						<button
-							type="button"
-							onClick={skip}
-							className="terminal-text absolute right-[9vw] top-4 z-[23] hidden min-h-11 cursor-pointer border-2 border-[#a9c7a9]/60 bg-[#0b170d]/85 px-4 text-[9px] text-[#a9c7a9] hover:border-[#a9c7a9] hover:bg-[#a9c7a9] hover:text-black min-[769px]:block"
-						>
-							SKIP [ESC]
-						</button>
 
 						{isMobile === false && !showVideo && (
 							<CockpitButtons onSay={setReply} />
