@@ -63,7 +63,7 @@ The newsletter, Join and trivia use our printed newsletter: squared paper, the f
 
 ## New team
 
-Use a Google Form with name, role, domain, photo, LinkedIn and GitHub. For each person, cut the photo roughly around the head, run `node scripts/photo.mjs team photo.jpg name` (it makes the photo round and small and puts it into `public/team/`), and add one entry to `teamMembers` in `data/team.ts`. The page arranges itself. Paste the full addresses between the quotes of `linkedin` and `github`, and the two icons on the photo light up. As long as the quotes are empty, the icon is dimmer and opens nothing. When a new team starts, replace the entries.
+Use a Google Form with name, role, domain, photo and LinkedIn. For each person, cut the photo roughly around the head, run `node scripts/photo.mjs team photo.jpg name` (it makes the photo round and small and puts it into `public/team/`), and add one entry to `teamMembers` in `data/team.ts`. The page arranges itself. Paste the full address between the quotes of `linkedin`, and the icon on the helmet lights up. As long as the quotes are empty, the icon is dimmer and opens nothing. When a new team starts, replace the entries.
 
 ## New photo in the gallery
 

@@ -23,11 +23,6 @@ const COUNT = stops.length
 const STAY_MS = 4500
 const BUSY_MS = 12000
 
-const SITES = [
-	['linkedin', 'LinkedIn'],
-	['github', 'GitHub'],
-] as const
-
 /** media/planets.png has all planets next to each other, in the order of DOMAINS. */
 function Planet({ domain }: { domain: Domain }) {
 	const number = Object.keys(DOMAINS).indexOf(domain) - 1
@@ -50,7 +45,7 @@ type PersonProps = {
 
 // memo: nobody has to be drawn again when the rocket flies on
 const Person = memo(function Person({ member, photo, early }: PersonProps) {
-	const { name, role, image, hoverImage } = member
+	const { name, role, image, hoverImage, linkedin } = member
 	const [asked, setAsked] = useState(photo)
 	if (photo && !asked) setAsked(true) // a photo that is there stays there
 	return (
@@ -77,26 +72,17 @@ const Person = memo(function Person({ member, photo, early }: PersonProps) {
 					/>
 				)}
 				{/* bright with a link, and dimmer as long as there is none in data/team.ts */}
-				{SITES.map(([site, title]) =>
-					member[site] ? (
-						<a
-							key={site}
-							href={member[site]}
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label={`${name} on ${title}`}
-							draggable={false}
-							className="person-link"
-							data-site={site}
-						/>
-					) : (
-						<span
-							key={site}
-							title={`${title} link coming soon`}
-							className="person-link"
-							data-site={site}
-						/>
-					),
+				{linkedin ? (
+					<a
+						href={linkedin}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label={`${name} on LinkedIn`}
+						draggable={false}
+						className="person-link"
+					/>
+				) : (
+					<span title="LinkedIn link coming soon" className="person-link" />
 				)}
 			</div>
 			<p className="person-name">{name}</p>

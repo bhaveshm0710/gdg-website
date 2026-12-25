@@ -1,7 +1,7 @@
 /**
  * The core team. Update only this file when the team changes; the page arranges itself.
  *
- * New members come from the Google Form (name, role, domain, photo, LinkedIn, GitHub):
+ * New members come from the Google Form (name, role, domain, photo, LinkedIn):
  *   1. Cut the photo roughly around the head, then make it round and small with
  *      node scripts/photo.mjs team photo.jpg name
  *   2. Add one entry to teamMembers. Keep people of one domain next to each other.
@@ -32,7 +32,6 @@ export type TeamMember = {
 	image: string
 	hoverImage?: string // a second photo, shown when the person is picked
 	linkedin?: string // paste the full address. As long as it is '', the icon is dim and opens nothing
-	github?: string
 }
 
 export const teamMembers: TeamMember[] = [
@@ -43,7 +42,6 @@ export const teamMembers: TeamMember[] = [
 		image: '/team/aditya-bhattacharya.webp',
 		hoverImage: '/team/aditya-bhattacharya-2.webp',
 		linkedin: 'https://www.linkedin.com/in/aditya-bhattacharya-software-developer/',
-		github: 'https://github.com/AdityaBhattacharya1',
 	},
 	{
 		name: 'Kartik Chavan',
@@ -51,7 +49,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'leads',
 		image: '/team/kartik-chavan.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Aparna Nimishakavi',
@@ -59,7 +56,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'leads',
 		image: '/team/aparna.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Ananya',
@@ -67,7 +63,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'multimedia',
 		image: '/team/ananya.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Alesha',
@@ -75,7 +70,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'multimedia',
 		image: '/team/alesha-mulla.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Parnika',
@@ -83,7 +77,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'multimedia',
 		image: '/team/parnika.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Orison',
@@ -91,7 +84,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'cloud',
 		image: '/team/orison.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Kabir Khanuja',
@@ -100,7 +92,6 @@ export const teamMembers: TeamMember[] = [
 		image: '/team/kabir.webp',
 		hoverImage: '/team/kabir-2.webp',
 		linkedin: 'https://linkedin.com/in/kabirkhanuja',
-		github: 'https://github.com/KabirKhanuja',
 	},
 	{
 		name: 'Anush',
@@ -108,7 +99,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'execution',
 		image: '/team/anush.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Riddhi',
@@ -116,7 +106,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'execution',
 		image: '/team/riddhi.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Shruti',
@@ -124,7 +113,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'content',
 		image: '/team/shruti.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Varad',
@@ -132,7 +120,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'content',
 		image: '/team/varad.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Atharva',
@@ -140,7 +127,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'finance',
 		image: '/team/atharva.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Anvay',
@@ -148,7 +134,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'finance',
 		image: '/team/anvay.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Suhani',
@@ -156,7 +141,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'finance',
 		image: '/team/suhani.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Sahil',
@@ -164,7 +148,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'outreach',
 		image: '/team/sahil.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Aditya',
@@ -172,7 +155,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'outreach',
 		image: '/team/aditya.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Sarvadnya',
@@ -180,7 +162,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'aiml',
 		image: '/team/sarvadnya.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Mahendrakumar',
@@ -188,7 +169,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'aiml',
 		image: '/team/mahendrakumar.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Pallav',
@@ -196,7 +176,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'web',
 		image: '/team/pallav.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Vedant',
@@ -204,7 +183,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'web',
 		image: '/team/vedant.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Animesh',
@@ -212,7 +190,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'app',
 		image: '/team/animesh.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Ritik',
@@ -220,7 +197,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'app',
 		image: '/team/ritik.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Imran',
@@ -228,7 +204,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'web3',
 		image: '/team/imran.webp',
 		linkedin: '',
-		github: '',
 	},
 	{
 		name: 'Swanandi',
@@ -236,7 +211,6 @@ export const teamMembers: TeamMember[] = [
 		domain: 'web3',
 		image: '/team/swanandi.webp',
 		linkedin: '',
-		github: '',
 	},
 ]
 
