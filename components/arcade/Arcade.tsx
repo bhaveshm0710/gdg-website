@@ -9,6 +9,11 @@ import { QuickMath } from './QuickMath'
 import { ReactionTimer } from './ReactionTimer'
 import { ShareScore } from './ShareScore'
 import { SpotTheBug } from './SpotTheBug'
+import { SequenceRush } from './SequenceRush'
+import { PixelPop } from './PixelPop'
+import { SignalDecode } from './SignalDecode'
+import { ReverseCommand } from './ReverseCommand'
+
 
 const GAMES = [
 	{
@@ -47,6 +52,47 @@ const GAMES = [
 		format: (score: number) => `${score} points`,
 		line: (score: number) => `I scored ${score} points in Spot the Bug`,
 	},
+	{
+		id: 'sequence-rush',
+		name: 'Sequence Rush',
+		key: 'px-blue',
+		Game: SequenceRush,
+		lowerIsBetter: false,
+		format: (score: number) => `${score} missions`,
+		line: (score: number) =>
+			`I completed ${score} missions in Sequence Rush`,
+	},
+	{
+    id: 'pixel-pop',
+    name: 'Pixel Pop',
+    key: 'px-purple',
+    Game: PixelPop,
+    lowerIsBetter: false,
+    format: (score: number) => `${score} pixels`,
+    line: (score: number) =>
+        `I popped ${score} pixels in Pixel Pop`,
+},
+    {
+    id: 'signal-decode',
+    name: 'Signal Decode',
+    key: 'px-blue',
+    Game: SignalDecode,
+    lowerIsBetter: false,
+    format: (score: number) => `${score} signals`,
+    line: (score: number) =>
+        `I decoded ${score} signals in Signal Decode`,
+},
+{
+  id: 'reverse-command',
+  name: 'Reverse Command',
+  key: 'px-cyan',
+  Game: ReverseCommand,
+  lowerIsBetter: false,
+  format: (score: number) => `${score} commands`,
+  line: (score: number) =>
+    `I reversed ${score} commands in Reverse Command`,
+},
+	
 ] as const
 
 type Best = Partial<Record<string, number>>
